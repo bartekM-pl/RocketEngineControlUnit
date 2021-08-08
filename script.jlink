@@ -1,0 +1,7 @@
+ExitOnError 1
+r
+h
+loadfile "C:\Users\bartek\Documents\GitHub\I_PRV_RECU\workspace\I_PRV_RECU_1_0\Debug\I_PRV_RECU_1_0.hex" 0x0 
+qc
+
+qc
