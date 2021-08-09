@@ -40,6 +40,9 @@
 #include "utils.h"
 #include "led.h"
 #include "fsl_gpio.h"
+#include "analog.h"
+#include "igniter.h"
+#include "servo.h"
 #include "MKL27Z4.h"
 
 static volatile uint8_t tmp = 0;
@@ -47,42 +50,14 @@ static volatile uint8_t tmp = 0;
 void SysTick_Handler() {
 	SysTick_tickHandler();
 	TimingDelay_Decrement();
+	LED_srv();
 }
 
-void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
-                            tpm_chnl_t chnlNumber,
-                            tpm_pwm_mode_t currentPwmMode,
-                            float dutyCyclePercent)
-{
-    assert((int8_t)chnlNumber < FSL_FEATURE_TPM_CHANNEL_COUNTn(base));
-    assert((uint8_t)chnlNumber < sizeof(base->CONTROLS) / sizeof(base->CONTROLS[0]));
-
-    uint16_t cnv, mod;
-
-    mod = (uint16_t)(base->MOD);
-
-	cnv = (uint16_t)(((float)mod * dutyCyclePercent) / 100U);
-	/* For 100% duty cycle */
-	if (cnv >= mod)
-	{
-		cnv = mod + 1u;
-	}
-
-	base->CONTROLS[chnlNumber].CnV = cnv;
-}
-//Ch0 -> servo 2
-//Ch1 -> servo 3
-//Ch2 -> servo 1
-void Servo_setPos(uint8_t chan, float pos){
-	float pwm = 5.0f + 0.05f*pos;
-	TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, chan, kTPM_EdgeAlignedPwm, pwm);
+void ADC0_IRQHandler(){
+	Analog_IRQ_handler();
 }
 
-void Servo_setPulse(uint8_t chan, float pulse_ms){
-	chan = (chan+1)%3;
-	float pwm = 5.0f*pulse_ms;
-	TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, chan, kTPM_EdgeAlignedPwm, pwm);
-}
+
 
 void IGN_set(uint8_t ign_no, uint8_t state){
 	if(ign_no == 1)
@@ -99,6 +74,8 @@ int main(void) {
     BOARD_InitBootPeripherals();
     SysTick_Config(CLOCK_GetFreq(kCLOCK_CoreSysClk) / 1000U);
 
+    Servo_init();
+
     printf("Hello World\n");
 
     while(1) {
@@ -109,22 +86,15 @@ int main(void) {
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 
-    	IGN_set(2, 1);
-    	//delay_ms(1000);
-    	IGN_set(2, 0);
-    	//delay_ms(1000);
-    	IGN_set(1, 1);
-		//delay_ms(1000);
-		IGN_set(1, 0);
-		//delay_ms(1000);
-
-
-		LED_RG(1);
-		LED_W(1);
+    	LED_longPulse(1);
+    	delay_ms(1000);
+    	LED_longPulse(2);
 		delay_ms(1000);
 
-		LED_RG(0);
-		LED_W(0);
+
+		Servo_MOV_open();
+		delay_ms(1000);
+		Servo_MOV_close();
 		delay_ms(1000);
 
             __asm volatile ("nop");
