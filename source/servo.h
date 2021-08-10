@@ -19,9 +19,10 @@ typedef struct{
 
 
 void Servo_init();
-void Servo_setPos(uint8_t chan, float pos);
+void Servo_setCfg(uint8_t servo_no, float open, float close);
 void Servo_setPulse(uint8_t chan, float pulse_ms);
 void Servo_MOV_open();
 void Servo_MOV_close();
+float Servo_getPercentage(uint8_t servo_no);
 
 #endif /* SERVO_H_ */

@@ -43,6 +43,8 @@
 #include "analog.h"
 #include "igniter.h"
 #include "servo.h"
+#include "lora.h"
+#include "tasks.h"
 #include "MKL27Z4.h"
 
 static volatile uint8_t tmp = 0;
@@ -59,12 +61,7 @@ void ADC0_IRQHandler(){
 
 
 
-void IGN_set(uint8_t ign_no, uint8_t state){
-	if(ign_no == 1)
-		GPIO_PinWrite(GPIOE, 0, state == 1);
-	else if(ign_no == 2)
-		GPIO_PinWrite(GPIOE, 30, state == 1);
-}
+
 
 
 int main(void) {
@@ -82,7 +79,8 @@ int main(void) {
 
         	//Task_sensors(&system_d, &LPS25HB_d);				 //Press, IMU, Analog meas
         	//Task_GNSS(&GNSS_d);									 //GNSS receiver handler
-        	//Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
+        //Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
+    	Task_RF_simple();
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 
