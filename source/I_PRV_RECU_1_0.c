@@ -71,6 +71,7 @@ int main(void) {
     BOARD_InitBootPeripherals();
     SysTick_Config(CLOCK_GetFreq(kCLOCK_CoreSysClk) / 1000U);
 
+    LORA_Init();
     Servo_init();
 
     printf("Hello World\n");
@@ -84,16 +85,17 @@ int main(void) {
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 
-    	LED_longPulse(1);
-    	delay_ms(1000);
-    	LED_longPulse(2);
-		delay_ms(1000);
+//    	LED_longPulse(1);
+//    	delay_ms(1000);
+//    	LED_longPulse(2);
+//		delay_ms(1000);
+//
+//
+//		Servo_MOV_open();
+//		delay_ms(1000);
+//		Servo_MOV_close();
+//		delay_ms(1000);
 
-
-		Servo_MOV_open();
-		delay_ms(1000);
-		Servo_MOV_close();
-		delay_ms(1000);
 
             __asm volatile ("nop");
         }

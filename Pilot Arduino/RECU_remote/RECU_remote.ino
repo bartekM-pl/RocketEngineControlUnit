@@ -2,6 +2,7 @@
 #include "utils.h"
 #include <RadioLib.h>
 
+#define TC_CS_SEED 0x12
 
 #define LED_GREEN 5
 #define LED_RED 20
@@ -69,6 +70,18 @@ void LED_srv(){
 }
 
 void Switch_srv(){
+  if(digitalRead(SWITCH_ARM) == HIGH){
+    if(SW_ARM == 0) SW_CHANGE = 1;
+    SW_ARM = 1;
+  }
+  else{
+    if(SW_ARM == 1) SW_CHANGE = 1;
+    SW_ARM = 0;
+  }
+
+  if(SW_ARM == 0)
+    return;
+    
   if(digitalRead(SWITCH_ABORT) == LOW){
     if(SW_ABORT == 0) SW_CHANGE = 1;
     SW_ABORT = 1;
@@ -83,14 +96,7 @@ void Switch_srv(){
   //else
   //  SW_IGN = 0;
 
-  if(digitalRead(SWITCH_ARM) == HIGH){
-    if(SW_ARM == 0) SW_CHANGE = 1;
-    SW_ARM = 1;
-  }
-  else{
-    if(SW_ARM == 1) SW_CHANGE = 1;
-    SW_ARM = 0;
-  }
+  
 }
 
 void LORA_init(){
@@ -116,6 +122,15 @@ void LORA_init(){
   radio.setCRC(true);
 }
 
+int8_t TC_frameCheck(uint8_t * buf, uint8_t len){
+  uint8_t res = TC_CS_SEED;
+  for(uint8_t i=0; i<len; i++){
+    res ^= *(buf++);
+  }
+
+  return res;
+}
+
 tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t abrt){
   tc_CMDMINI_t tc_CMDMINI_d = {.buf = {0,0,0}};
   tc_CMDMINI_d.ID = 0xAA;
@@ -123,7 +138,7 @@ tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t abrt){
   tc_CMDMINI_d.arm_state   = (arm == 1);
   tc_CMDMINI_d.ign_state   = (ign == 1);
   tc_CMDMINI_d.abort_state = (abrt == 1);
-  tc_CMDMINI_d.CRC = 0x43;
+  tc_CMDMINI_d.CRC = TC_frameCheck(tc_CMDMINI_d.buf, 2);
 
   return tc_CMDMINI_d;
 }
@@ -135,8 +150,8 @@ void LORA_srv(){
     SW_CHANGE = 0;
     LED_LinkState = 1;
     tc_CMDMINI_t tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_ABORT);
-    //radio.transmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t));
-    radio.transmit("TST");
+    radio.transmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t));
+    //radio.transmit("TST");
 
     for(uint16_t i=0;i<sizeof(tc_CMDMINI_t);i++){
       //uint8_t tmp = *(uint8_t*)((&tc_CMDMINI_d)+i);

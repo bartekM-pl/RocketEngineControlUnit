@@ -24,6 +24,8 @@ void Servo_init(){
 	Servo_cfg_d.Servo2_close = 1.0f;
 	Servo_cfg_d.Servo3_open  = 2.0f;
 	Servo_cfg_d.Servo3_close = 1.0f;
+
+	Servo_MOV_close();
 }
 
 void Servo_setCfg(uint8_t servo_no, float open, float close){		//<<--------- dodać zapis konfiguracji do FLASH/EEPROM

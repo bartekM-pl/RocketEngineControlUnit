@@ -92,7 +92,7 @@ void LORA_Init(){
 
 	printf("SX1262 init...   ");
 	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	LORA_setupLoRaTX(433000000UL, 0, SX126X_LORA_SF10, SX126X_LORA_BW_125, SX126X_LORA_CR_4_5,
+	LORA_setupLoRaTX(868000000UL, 0, SX126X_LORA_SF8, SX126X_LORA_BW_125, SX126X_LORA_CR_4_5,
 			0x02, 0x02);
 	printf("SX1262 ready\n");
 
@@ -218,19 +218,25 @@ void LORA_Send_FSK_Packet(RTC_t * time, LPS25HB_t * lps, GPSEntry * gnss){
 //------------------- Receiver -----------------------------------------
 uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
 	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	sx126x_set_rx(0, 2000);
+	sx126x_set_rx(0, 500);
 	// If new packet received -> parse
-	while(!(SX126X_readIrqStatus() & SX126X_IRQ_RX_DONE) && !(SX126X_readIrqStatus() & SX126X_IRQ_TIMEOUT)) {}
+	uint16_t irq_status = 0;
+	do {
+		irq_status = SX126X_readIrqStatus();
+	} while(!(irq_status & SX126X_IRQ_RX_DONE) && !(irq_status & SX126X_IRQ_TIMEOUT));
 
-	sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
-	sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
+	if(!(irq_status & SX126X_IRQ_TIMEOUT)){
+		sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
+		sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
 
-	uint8_t buffer[255];
-	sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);\
+		uint8_t buffer[255];
+		sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);\
 
-	TC_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
+		TC_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
 
-	TXslot_status = 1;	//packet received -> ready to TX
+		TXslot_status = 1;	//packet received -> ready to TX
+	}
+
 	return 1;
 }
 

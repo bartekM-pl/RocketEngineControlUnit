@@ -31,8 +31,8 @@ uint8_t IGN_getState(uint8_t ign_no){
 }
 
 void IGN_set(uint8_t ign_no, uint8_t state){
-	if(ign_no == 1)
+	if(ign_no == 2)
 		GPIO_PinWrite(GPIOE, 0, state == 1);
-	else if(ign_no == 2)
+	else if(ign_no == 1)
 		GPIO_PinWrite(GPIOE, 30, state == 1);
 }

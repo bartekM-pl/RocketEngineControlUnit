@@ -14,6 +14,7 @@
 
 #define TC_CS_SEED 0x12
 
+void TC_parser_CMDMINI(uint8_t * buf);
 void TC_parser_CMDFS(uint8_t * buf);
 void TC_parser_CMDMC(uint8_t * buf);
 void TC_parser_CFG  (uint8_t * buf);
@@ -24,6 +25,9 @@ void TC_parser(uint8_t * buf, uint8_t len){
 	if(!TC_frameCheck(buf, len))
 			return;
 
+	if((len == 3) && ((*buf) == 0xAA))		//Command frame - full state
+		TC_parser_CMDMINI(buf);
+
 	if((len == 4) && ((*buf) == 0x11))		//Command frame - full state
 		TC_parser_CMDFS(buf);
 
@@ -32,6 +36,15 @@ void TC_parser(uint8_t * buf, uint8_t len){
 
 	else if((len == 6) && ((*buf) == 0x31))	//Config frame
 		TC_parser_CFG(buf);
+}
+
+void TC_parser_CMDMINI(uint8_t * buf){
+	if(((tc_CMDMINI_t *)buf)->arm_state){
+		IGN_set(2, ((tc_CMDMINI_t *)buf)->ign_state == 1);
+		(((tc_CMDMINI_t *)buf)->abort_state) ? Servo_MOV_open() : Servo_MOV_close();
+	} else {
+			Servo_MOV_close();
+		}
 }
 
 void TC_parser_CMDFS(uint8_t * buf){
@@ -48,6 +61,8 @@ void TC_parser_CMDFS(uint8_t * buf){
 		(((tc_CMDFS_t *)buf)->servo1_state) ? Servo_MOV_open() : Servo_MOV_close();
 		//((tc_CMDFS_t *)buf)->servo2_state;
 		//((tc_CMDFS_t *)buf)->servo3_state;
+	} else {
+		Servo_MOV_close();
 	}
 }
 
