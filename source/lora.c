@@ -92,7 +92,7 @@ void LORA_Init(){
 
 	printf("SX1262 init...   ");
 	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	LORA_setupLoRaTX(868000000UL, 0, SX126X_LORA_SF8, SX126X_LORA_BW_125, SX126X_LORA_CR_4_5,
+	LORA_setupLoRaTX(868020000UL, 0, SX126X_LORA_SF8, SX126X_LORA_BW_125, SX126X_LORA_CR_4_5,
 			0x02, 0x02);
 	printf("SX1262 ready\n");
 
@@ -215,26 +215,62 @@ void LORA_Send_FSK_Packet(RTC_t * time, LPS25HB_t * lps, GPSEntry * gnss){
 	LORA_modeFSK();
 }
 */
+
+void LORA_Send_TMHB_Packet(uint8_t * buf){
+
+}
 //------------------- Receiver -----------------------------------------
+static RF_stateMachine_t RF_stateMachine_d = RF_IDLE;
 uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
-	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	sx126x_set_rx(0, 500);
-	// If new packet received -> parse
 	uint16_t irq_status = 0;
-	do {
-		irq_status = SX126X_readIrqStatus();
-	} while(!(irq_status & SX126X_IRQ_RX_DONE) && !(irq_status & SX126X_IRQ_TIMEOUT));
+	uint8_t buffer[128];
+	sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
 
-	if(!(irq_status & SX126X_IRQ_TIMEOUT)){
-		sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
-		sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
+	switch(RF_stateMachine_d){
+		case RF_IDLE:
+			RF_stateMachine_d = RF_START_RX;
+			break;
 
-		uint8_t buffer[255];
-		sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);\
+		case RF_START_RX:
+			sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
+			sx126x_set_rx(0, 800);
+			RF_stateMachine_d = RF_RX_IN_PROGRESS;
+			break;
 
-		TC_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
+		case RF_RX_IN_PROGRESS:
+			irq_status = SX126X_readIrqStatus();
+			if(irq_status & SX126X_IRQ_TIMEOUT)
+				RF_stateMachine_d = RF_RX_TIMEOUT;
+			if(!(irq_status & SX126X_IRQ_TIMEOUT) && (irq_status & SX126X_IRQ_RX_DONE))
+				RF_stateMachine_d = RF_RX_DONE;
+			break;
 
-		TXslot_status = 1;	//packet received -> ready to TX
+		case RF_RX_TIMEOUT:
+			RF_stateMachine_d = RF_TX_START;
+			break;
+
+		case RF_RX_DONE:
+			sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
+			sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
+			TC_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
+			RF_stateMachine_d = RF_TX_START;
+			break;
+
+		case RF_TX_START:
+			TM_HeartBeat(buffer);	//jakoś to oagrnąć lepiej/ładniej
+			LORA_Send_TMHB_Packet(buffer);
+			LORA_sendPacketLoRa(buffer, sizeof(TM_hearbeat_t), 1000, LORA_TX_POWER);
+			RF_stateMachine_d = RF_IDLE;
+			break;
+
+		case RF_TX_IN_PROGRESS:	//dodać timeout
+			irq_status = SX126X_readIrqStatus();
+			if(irq_status & SX126X_IRQ_TX_DONE)
+				RF_stateMachine_d = RF_IDLE;
+			break;
+
+		default:
+			break;
 	}
 
 	return 1;

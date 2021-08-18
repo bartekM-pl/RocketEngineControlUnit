@@ -63,6 +63,16 @@ typedef union{
 	};
 } lora_binmin_packet_t;
 
+typedef enum{
+	RF_IDLE,
+	RF_START_RX,
+	RF_RX_IN_PROGRESS,
+	RF_RX_TIMEOUT,
+	RF_RX_DONE,
+	RF_TX_START,
+	RF_TX_IN_PROGRESS
+} RF_stateMachine_t;
+
 void LORA_ON();
 void LORA_OFF();
 void LORA_Init();
