@@ -34,6 +34,9 @@ uint8_t SW_ARM = 0;
 uint8_t SW_IGN = 0;
 uint8_t SW_ABORT = 0;
 
+RF_stateMachine_t RF_stateMachine_d = RF_IDLE;
+TM_hearbeat_t TM_hearbeat_d;
+
 void LED_srv(){
   if (millis() - LED_LoopBlinker >= 300) {
     LED_LoopBlinker = millis();
@@ -111,7 +114,7 @@ void LORA_init(){
     while (true);
   }
 
-  radio.setFrequency(868.0);
+  radio.setFrequency(868.03);
   radio.setBandwidth(125);        // 7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250, 500
   radio.setSpreadingFactor(8);   // 6 - 12
   radio.setCodingRate(5);
@@ -148,19 +151,119 @@ void LORA_srv(){
    if ((millis() - LORA_loopTimer >= 300) || SW_CHANGE) {
     LORA_loopTimer = millis();
     SW_CHANGE = 0;
-    LED_LinkState = 1;
-    tc_CMDMINI_t tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_ABORT);
-    radio.transmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t));
-    //radio.transmit("TST");
+    RF_stateMachine_d = RF_TX_START;
+   }
+   
+   tc_CMDMINI_t tc_CMDMINI_d;
+   static long time_buffer = 0;
+   
+   switch(RF_stateMachine_d){
+    case RF_IDLE:
+      break;
+      
+    case RF_TX_START:
+      Serial.print(F("RF_TX_START  "));
+      Serial.println(millis());
+      tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_ABORT);
+      radio.startTransmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t), 0);
+      time_buffer = millis();
+      RF_stateMachine_d = RF_TX_IN_PROGRESS;
+      break;
+      
+    case RF_TX_IN_PROGRESS:
+      //Serial.println(F("RF_TX_IN_PROGRESS"));
+      if(digitalRead(RADIO_DI0_PIN)){ //lub DIO1 - sprawdzić
+        RF_stateMachine_d = RF_START_RX;
+      }
+      if((time_buffer+500) <= millis()){  //timeout
+        Serial.println(F("TX timeout"));
+        RF_stateMachine_d = RF_START_RX;
+      }
+      break;
+      
+    case RF_START_RX:
+      Serial.println(F("RF_START_RX"));
+      radio.startReceive(sizeof(TM_hearbeat_t), SX127X_RXSINGLE); //lub SX127X_RXCONTINUOUS
+      time_buffer = millis();
+      RF_stateMachine_d = RF_RX_IN_PROGRESS;
+      break;
+      
+    case RF_RX_IN_PROGRESS:
+      //Serial.println(F("RF_RX_IN_PROGRESS"));
+      if(digitalRead(RADIO_DI0_PIN)){ //lub DIO1 - sprawdzić
+        RF_stateMachine_d = RF_RX_DONE;
+      }
+      if((time_buffer+1000) <= millis()){  //timeout
+        RF_stateMachine_d = RF_RX_TIMEOUT;
+      }
+      break;
+      
+    case RF_RX_TIMEOUT:
+      Serial.println(F("RF_RX_TIMEOUT"));
+      RF_stateMachine_d = RF_IDLE;
+      break;
+      
+    case RF_RX_DONE:
+      Serial.println(F("RF_RX_DONE"));
+      //dekodowanie odebranych danych
+      if(radio.readData((uint8_t*)(&TM_hearbeat_d), sizeof(TM_hearbeat_t)) == ERR_NONE){
+        LED_LinkState = 1;
+        //wypisz odebrane dane
+        // print RSSI (Received Signal Strength Indicator)
+        Serial.print(F("[SX1278] RSSI:\t\t"));
+        Serial.print(radio.getRSSI());
+        Serial.println(F(" dBm"));
 
-    for(uint16_t i=0;i<sizeof(tc_CMDMINI_t);i++){
-      //uint8_t tmp = *(uint8_t*)((&tc_CMDMINI_d)+i);
-      Serial.print("0x");
-      Serial.print(tc_CMDMINI_d.buf[i], HEX);
-      Serial.print(" ");
-    }
-    Serial.print("\n");
-  }
+        // print SNR (Signal-to-Noise Ratio)
+        Serial.print(F("[SX1278] SNR:\t\t"));
+        Serial.print(radio.getSNR());
+        Serial.println(F(" dB"));
+
+        // print frequency error
+        Serial.print(F("[SX1278] Frequency error:\t"));
+        Serial.print(radio.getFrequencyError());
+        Serial.println(F(" Hz"));
+        
+        Serial.print(F("[RECU] ARM: "));
+        Serial.print(TM_hearbeat_d.arm_state);
+        Serial.print(F("\t"));
+        Serial.print(F("IGN: "));
+        Serial.print(TM_hearbeat_d.ign_state);
+        Serial.print(F("\t"));
+        Serial.print(F("MOV: "));
+        Serial.print(TM_hearbeat_d.mov_state);
+        Serial.print(F("\t"));
+        Serial.print(F("ABORT: "));
+        Serial.println(TM_hearbeat_d.abort_state);
+        
+        Serial.print(F("[RECU] Vbat:\t"));
+        Serial.print(TM_hearbeat_d.Vbat_10/10.0f);
+        Serial.println(F(" V"));
+        
+        Serial.print(F("[RECU] IGN1 state:\t"));
+        Serial.print(TM_hearbeat_d.ign1_state);
+        Serial.print(F(". Cont: "));
+        Serial.println(TM_hearbeat_d.ign1_cont);
+        
+        Serial.print(F("[RECU] IGN2 state:\t"));
+        Serial.print(TM_hearbeat_d.ign2_state);
+        Serial.print(F(". Cont: "));
+        Serial.println(TM_hearbeat_d.ign2_cont);
+        
+        Serial.print(F("[RECU] Servos:\t"));
+        Serial.print(TM_hearbeat_d.servo1);
+        Serial.print(F(", "));
+        Serial.print(TM_hearbeat_d.servo2);
+        Serial.print(F(", "));
+        Serial.println(TM_hearbeat_d.servo3);
+        
+      }
+      RF_stateMachine_d = RF_IDLE;
+      break;
+    default:
+      Serial.println(F("default"));
+      break;
+   }
 }
 
 void setup() {
