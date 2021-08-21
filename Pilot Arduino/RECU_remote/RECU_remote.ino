@@ -32,6 +32,7 @@ uint8_t  LED_GreenState = 0;
 uint8_t SW_CHANGE = 0;
 uint8_t SW_ARM = 0;
 uint8_t SW_IGN = 0;
+uint8_t SW_MOV = 0;
 uint8_t SW_ABORT = 0;
 
 RF_stateMachine_t RF_stateMachine_d = RF_IDLE;
@@ -55,7 +56,7 @@ void LED_srv(){
 
 //------------ RED LED handler -------------------
   if(LED_RedState){
-    LED_RedState = 0;
+    //LED_RedState = 0;
     digitalWrite(LED_RED, 0);
   }
   else{
@@ -64,7 +65,7 @@ void LED_srv(){
 
 //------------ GREEN LED handler -------------------
   if(LED_GreenState){
-    LED_GreenState = 0;
+    //LED_GreenState = 0;
     digitalWrite(LED_GREEN, 0);
   }
   else{
@@ -79,27 +80,24 @@ void Switch_srv(){
   }
   else{
     if(SW_ARM == 1) SW_CHANGE = 1;
+    SW_IGN = 0;
     SW_ARM = 0;
   }
-
-  if(SW_ARM == 0)
-    return;
     
-  if(digitalRead(SWITCH_ABORT) == LOW){
+  if((digitalRead(SWITCH_ABORT) == LOW) && (digitalRead(SWITCH_ARM) == LOW)){
     if(SW_ABORT == 0) SW_CHANGE = 1;
     SW_ABORT = 1;
   }
-  //else
-  //  SW_ABORT = 0;
 
-  if(digitalRead(SWITCH_IGNITION) == LOW){
+  if((digitalRead(SWITCH_ABORT) == LOW) && (digitalRead(SWITCH_ARM) == HIGH)){
+    if(SW_MOV == 0) SW_CHANGE = 1;
+    SW_MOV = 1;
+  }
+      
+  if((digitalRead(SWITCH_IGNITION) == LOW) && (digitalRead(SWITCH_ARM) == HIGH)){
     if(SW_IGN == 0) SW_CHANGE = 1;
     SW_IGN = 1;
   }
-  //else
-  //  SW_IGN = 0;
-
-  
 }
 
 void LORA_init(){
@@ -125,7 +123,7 @@ void LORA_init(){
   radio.setCRC(true);
 }
 
-int8_t TC_frameCheck(uint8_t * buf, uint8_t len){
+int8_t TC_frameCRC(uint8_t * buf, uint8_t len){
   uint8_t res = TC_CS_SEED;
   for(uint8_t i=0; i<len; i++){
     res ^= *(buf++);
@@ -134,14 +132,24 @@ int8_t TC_frameCheck(uint8_t * buf, uint8_t len){
   return res;
 }
 
-tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t abrt){
+tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t mov, uint8_t abrt){
   tc_CMDMINI_t tc_CMDMINI_d = {.buf = {0,0,0}};
   tc_CMDMINI_d.ID = 0xAA;
   
   tc_CMDMINI_d.arm_state   = (arm == 1);
   tc_CMDMINI_d.ign_state   = (ign == 1);
+  tc_CMDMINI_d.mov_state   = (mov == 1);
   tc_CMDMINI_d.abort_state = (abrt == 1);
-  tc_CMDMINI_d.CRC = TC_frameCheck(tc_CMDMINI_d.buf, 2);
+  tc_CMDMINI_d.CRC = TC_frameCRC(tc_CMDMINI_d.buf, 2);
+
+  Serial.print("Arm:");
+  Serial.print(arm);
+  Serial.print(" Ign:");
+  Serial.print(ign);
+  Serial.print(" MOV:");
+  Serial.print("NULL");
+  Serial.print(" ABORT:");
+  Serial.println(abrt);
 
   return tc_CMDMINI_d;
 }
@@ -162,9 +170,9 @@ void LORA_srv(){
       break;
       
     case RF_TX_START:
-      Serial.print(F("RF_TX_START  "));
-      Serial.println(millis());
-      tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_ABORT);
+      //Serial.print(F("RF_TX_START  "));
+      //Serial.println(millis());
+      tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_MOV, SW_ABORT);
       radio.startTransmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t), 0);
       time_buffer = millis();
       RF_stateMachine_d = RF_TX_IN_PROGRESS;
@@ -182,7 +190,7 @@ void LORA_srv(){
       break;
       
     case RF_START_RX:
-      Serial.println(F("RF_START_RX"));
+      //Serial.println(F("RF_START_RX"));
       radio.startReceive(sizeof(TM_hearbeat_t), SX127X_RXSINGLE); //lub SX127X_RXCONTINUOUS
       time_buffer = millis();
       RF_stateMachine_d = RF_RX_IN_PROGRESS;
@@ -204,10 +212,18 @@ void LORA_srv(){
       break;
       
     case RF_RX_DONE:
-      Serial.println(F("RF_RX_DONE"));
+      //Serial.println(F("RF_RX_DONE"));
       //dekodowanie odebranych danych
       if(radio.readData((uint8_t*)(&TM_hearbeat_d), sizeof(TM_hearbeat_t)) == ERR_NONE){
         LED_LinkState = 1;
+        if(TM_hearbeat_d.ign2_cont){
+          LED_GreenState = 1;
+          LED_RedState = 0;
+        } else {
+          LED_GreenState = 0;
+          LED_RedState = 1;
+        }
+        /*
         //wypisz odebrane dane
         // print RSSI (Received Signal Strength Indicator)
         Serial.print(F("[SX1278] RSSI:\t\t"));
@@ -256,7 +272,7 @@ void LORA_srv(){
         Serial.print(TM_hearbeat_d.servo2);
         Serial.print(F(", "));
         Serial.println(TM_hearbeat_d.servo3);
-        
+        */
       }
       RF_stateMachine_d = RF_IDLE;
       break;
@@ -296,12 +312,13 @@ void setup() {
 
 void loop() {
   if(SW_ABORT){
+    //LED_ALL_FLASHING = 1;
   }
 
-  if(!SW_ARM)
-    LED_RedState = 1;
-  else
-    LED_GreenState = 1;
+//  if(!SW_ARM)
+//    LED_RedState = 1;
+//  else
+//    LED_GreenState = 1;
 
 
   Switch_srv();

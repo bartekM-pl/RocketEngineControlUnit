@@ -12,5 +12,7 @@
 //void Task_GNSS(GPSEntry * gnss);
 //void Task_RF(system_t * system, RTC_t * time, LPS25HB_t * lps, GPSEntry * gnss);
 //void Task_Flash(system_t * system, RTC_t * time, LPS25HB_t * lps, GPSEntry * gnss);
+
+void Task_Analog();
 void Task_RF_simple();
 #endif /* TASKS_H_ */

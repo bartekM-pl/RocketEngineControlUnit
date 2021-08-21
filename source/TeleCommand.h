@@ -14,6 +14,7 @@ typedef union{
     uint8_t ID;
     uint8_t arm_state     :1;
     uint8_t ign_state     :1;
+    uint8_t mov_state     :1;
     uint8_t abort_state   :1;
     uint8_t               :0;
 

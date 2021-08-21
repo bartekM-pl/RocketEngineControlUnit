@@ -28,5 +28,6 @@ typedef struct{
 void TimingDelay_Decrement();
 void delay_ms(uint32_t nTime);
 void SysTick_tickHandler();
+uint32_t SysTick_getTimeMs();
 
 #endif /* UTILS_H_ */

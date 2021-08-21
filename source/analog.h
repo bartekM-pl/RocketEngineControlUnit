@@ -9,7 +9,8 @@
 #define ANALOG_H_
 
 float Analog_getVbat();
+uint8_t Analog_getPin();
 float Analog_getIGN();
-void Analog_IRQ_handler();
+void Analog_handler();
 
 #endif /* ANALOG_H_ */

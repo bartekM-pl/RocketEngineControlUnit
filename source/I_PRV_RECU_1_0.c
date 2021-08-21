@@ -55,10 +55,6 @@ void SysTick_Handler() {
 	LED_srv();
 }
 
-void ADC0_IRQHandler(){
-	Analog_IRQ_handler();
-}
-
 
 
 
@@ -81,7 +77,9 @@ int main(void) {
         	//Task_sensors(&system_d, &LPS25HB_d);				 //Press, IMU, Analog meas
         	//Task_GNSS(&GNSS_d);									 //GNSS receiver handler
         //Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
+    	Task_Analog();
     	Task_RF_simple();
+    	IGN_srv();
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 

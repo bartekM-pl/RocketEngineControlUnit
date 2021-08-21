@@ -29,3 +29,7 @@ void delay_ms(uint32_t nTime) {
 
   while(TimingDelay != 0);
 }
+
+uint32_t SysTick_getTimeMs(){
+	return systick_msCounter;
+}

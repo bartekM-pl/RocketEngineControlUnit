@@ -35,6 +35,10 @@ void Task_RF(system_t * system, RTC_t * time, LPS25HB_t * lps, GPSEntry * gnss){
 }
 */
 
+void Task_Analog(){
+	Analog_handler();
+}
+
 void Task_RF_simple(){
 	//LORA_Send_Test_Packet();
 	//LORA_Send_Bin_Packet(system, time, lps, gnss);

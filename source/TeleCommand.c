@@ -10,6 +10,7 @@
 #include "MKL27Z4.h"
 #include "servo.h"
 #include "igniter.h"
+#include "StateMachine.h"
 #include "TeleCommand.h"
 
 #define TC_CS_SEED 0x12
@@ -39,12 +40,33 @@ void TC_parser(uint8_t * buf, uint8_t len){
 }
 
 void TC_parser_CMDMINI(uint8_t * buf){
-	if(((tc_CMDMINI_t *)buf)->arm_state){
-		IGN_set(2, ((tc_CMDMINI_t *)buf)->ign_state == 1);
-		(((tc_CMDMINI_t *)buf)->abort_state) ? Servo_MOV_open() : Servo_MOV_close();
-	} else {
-			Servo_MOV_close();
+	//Jeśli jest zawleczka
+	if(SM_getMode() == SM_MODE_SAFE){
+		return;
+	}
+	//Jeśli jest ABORT to zamykaj
+	if(((tc_CMDMINI_t *)buf)->abort_state){
+		Servo_MOV_close();
+		IGN_set(2, 0);
+		//IGN_set(1, 0);
+		SM_setIgnState(0);
+		SM_setMovState(0);
+		SM_setAbortState(1);
+	}
+	// Nie ma ABORTu i można działać
+	else {
+		if(((tc_CMDMINI_t *)buf)->arm_state){
+			SM_setArmState(1);
+			IGN_set(2, ((tc_CMDMINI_t *)buf)->ign_state == 1);
+			SM_setIgnState(1);
+			(((tc_CMDMINI_t *)buf)->mov_state) ? Servo_MOV_open() : Servo_MOV_close();
+			SM_setMovState(((tc_CMDMINI_t *)buf)->mov_state);
+		} else {
+			IGN_set(2, 0);
+			SM_setIgnState(0);
+			SM_setArmState(0);
 		}
+	}
 }
 
 void TC_parser_CMDFS(uint8_t * buf){

@@ -7,11 +7,11 @@
 /*
  * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 !!GlobalInfo
-product: Pins v8.0
+product: Pins v10.0
 processor: MKL27Z256xxx4
 package_id: MKL27Z256VFM4
 mcu_data: ksdk2_0
-processor_version: 8.0.1
+processor_version: 10.0.0
 pin_labels:
 - {pin_num: '1', pin_signal: PTE0/CLKOUT32K/SPI1_MISO/LPUART1_TX/RTC_CLKOUT/CMP0_OUT/I2C1_SDA, label: IGN_SW2, identifier: IGN_SW2}
 - {pin_num: '9', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, label: IGN_SW1, identifier: IGN_DET2}
@@ -74,7 +74,7 @@ BOARD_InitPins:
   - {pin_num: '30', peripheral: GPIOD, signal: 'GPIO, 5', pin_signal: ADC0_SE6b/PTD5/SPI1_SCK/UART2_TX/TPM0_CH5/FXIO0_D5, direction: INPUT}
   - {pin_num: '31', peripheral: FLEXIO, signal: 'D, 6', pin_signal: ADC0_SE7b/PTD6/LLWU_P15/SPI1_MOSI/LPUART0_RX/SPI1_MISO/FXIO0_D6}
   - {pin_num: '32', peripheral: FLEXIO, signal: 'D, 7', pin_signal: PTD7/SPI1_MISO/LPUART0_TX/SPI1_MOSI/FXIO0_D7}
-  - {pin_num: '9', peripheral: GPIOE, signal: 'GPIO, 30', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1}
+  - {pin_num: '9', peripheral: ADC0, signal: 'SE, 23', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, identifier: ''}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -232,8 +232,8 @@ void BOARD_InitPins(void)
     /* PORTE0 (pin 1) is configured as PTE0 */
     PORT_SetPinMux(BOARD_INITPINS_IGN_SW2_PORT, BOARD_INITPINS_IGN_SW2_PIN, kPORT_MuxAsGpio);
 
-    /* PORTE30 (pin 9) is configured as PTE30 */
-    PORT_SetPinMux(BOARD_INITPINS_IGN_DET2_PORT, BOARD_INITPINS_IGN_DET2_PIN, kPORT_MuxAsGpio);
+    /* PORTE30 (pin 9) is configured as ADC0_SE23 */
+    PORT_SetPinMux(PORTE, 30U, kPORT_PinDisabledOrAnalog);
 
     SIM->SOPT5 = ((SIM->SOPT5 &
                    /* Mask bits to zero which are setting */

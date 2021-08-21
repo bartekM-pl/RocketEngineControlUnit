@@ -11,17 +11,19 @@
 #include "servo.h"
 #include "igniter.h"
 #include "analog.h"
+#include "StateMachine.h"
 #include "TeleMetry.h"
 
 void TM_HeartBeat(uint8_t * buffer_out){
 	((TM_hearbeat_t *)buffer_out)->ID = 0;
 	((TM_hearbeat_t *)buffer_out)->Vbat_10 = (uint8_t)(Analog_getVbat()*10.0f);
 
-	((TM_hearbeat_t *)buffer_out)->mode 		 = 0;	//SM_getMode();
-	((TM_hearbeat_t *)buffer_out)->arm_state 	 = 0;	//SM_getArmState();
-	((TM_hearbeat_t *)buffer_out)->counter_state = 0;	//SM_getCounterState();
-	((TM_hearbeat_t *)buffer_out)->abort_state 	 = 0;	//SM_getAbortState();
-	((TM_hearbeat_t *)buffer_out)->log_state 	 = 0;	//LOG_getState();
+	((TM_hearbeat_t *)buffer_out)->mode 		 = SM_getMode();
+	((TM_hearbeat_t *)buffer_out)->arm_state 	 = SM_getArmState();
+	((TM_hearbeat_t *)buffer_out)->ign_state 	 = SM_getIgnState();
+	((TM_hearbeat_t *)buffer_out)->mov_state 	 = SM_getMovState();
+	((TM_hearbeat_t *)buffer_out)->abort_state 	 = SM_getAbortState();
+	((TM_hearbeat_t *)buffer_out)->log_state 	 = SM_getLogState();
 
 	((TM_hearbeat_t *)buffer_out)->ign1_state = 0;
 	((TM_hearbeat_t *)buffer_out)->ign1_cont  = 0;

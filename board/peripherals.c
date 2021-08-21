@@ -6,11 +6,11 @@
 /* clang-format off */
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 !!GlobalInfo
-product: Peripherals v8.0
+product: Peripherals v10.0
 processor: MKL27Z256xxx4
 package_id: MKL27Z256VFM4
 mcu_data: ksdk2_0
-processor_version: 8.0.1
+processor_version: 10.0.0
 functionalGroups:
 - name: BOARD_InitPeripherals
   UUID: af71468f-39f5-4e10-a9f6-5935861cf11b
@@ -25,6 +25,14 @@ component:
 - global_system_definitions:
   - user_definitions: ''
   - user_includes: ''
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
+
+/* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+component:
+- type: 'uart_cmsis_common'
+- type_id: 'uart_cmsis_common_9cb8e302497aa696fdbb5a4fd622c2a8'
+- global_USART_CMSIS_common:
+  - quick_selection: 'default'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
 
@@ -77,16 +85,29 @@ instance:
       - enable_custom_name: 'false'
     - adc16_channels_config:
       - 0:
+        - channelName: ''
         - enableDifferentialConversion: 'false'
         - channelNumber: 'SE.8'
         - enableInterruptOnConversionCompleted: 'false'
         - channelGroup: '0'
         - initializeChannel: 'true'
+      - 1:
+        - channelName: ''
+        - enableDifferentialConversion: 'false'
+        - channelNumber: 'SE.23'
+        - enableInterruptOnConversionCompleted: 'false'
+        - channelGroup: '0'
+        - initializeChannel: 'false'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
-adc16_channel_config_t ADC0_channelsConfig[1] = {
+adc16_channel_config_t ADC0_channelsConfig[2] = {
   {
     .channelNumber = 8U,
+    .enableDifferentialConversion = false,
+    .enableInterruptOnConversionCompleted = false,
+  },
+  {
+    .channelNumber = 23U,
     .enableDifferentialConversion = false,
     .enableInterruptOnConversionCompleted = false,
   }
@@ -208,6 +229,7 @@ instance:
   - tpm_edge_aligned_mode:
     - tpm_edge_aligned_channels_config:
       - 0:
+        - channelId: ''
         - edge_aligned_mode: 'kTPM_EdgeAlignedPwm'
         - edge_aligned_pwm:
           - chnlNumber: 'kTPM_Chnl_0'
@@ -215,6 +237,7 @@ instance:
           - dutyCyclePercent: '7'
           - enable_chan_irq: 'false'
       - 1:
+        - channelId: ''
         - edge_aligned_mode: 'kTPM_EdgeAlignedPwm'
         - edge_aligned_pwm:
           - chnlNumber: 'kTPM_Chnl_1'
@@ -222,6 +245,7 @@ instance:
           - dutyCyclePercent: '7'
           - enable_chan_irq: 'false'
       - 2:
+        - channelId: ''
         - edge_aligned_mode: 'kTPM_EdgeAlignedPwm'
         - edge_aligned_pwm:
           - chnlNumber: 'kTPM_Chnl_2'
@@ -266,6 +290,30 @@ static void TPM0_init(void) {
   TPM_SetupPwm(TPM0_PERIPHERAL, TPM0_pwmSignalParams, sizeof(TPM0_pwmSignalParams) / sizeof(tpm_chnl_pwm_signal_param_t), kTPM_EdgeAlignedPwm, 50U, TPM0_CLOCK_SOURCE);
   TPM_StartTimer(TPM0_PERIPHERAL, kTPM_SystemClock);
 }
+
+/***********************************************************************************************************************
+ * NVIC initialization code
+ **********************************************************************************************************************/
+/* clang-format off */
+/* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+instance:
+- name: 'NVIC'
+- type: 'nvic'
+- mode: 'general'
+- custom_name_enabled: 'false'
+- type_id: 'nvic_57b5eef3774cc60acaede6f5b8bddc67'
+- functional_group: 'BOARD_InitPeripherals'
+- peripheral: 'NVIC'
+- config_sets:
+  - nvic:
+    - interrupt_table: []
+    - interrupts: []
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
+/* clang-format on */
+
+/* Empty initialization function (commented out)
+static void NVIC_init(void) {
+} */
 
 /***********************************************************************************************************************
  * Initialization functions
