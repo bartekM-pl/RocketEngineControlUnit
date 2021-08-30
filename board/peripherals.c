@@ -271,17 +271,17 @@ const tpm_chnl_pwm_signal_param_t TPM0_pwmSignalParams[] = {
   {
     .chnlNumber = kTPM_Chnl_0,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 7U
+    .dutyCyclePercent = 0U
   },
   {
     .chnlNumber = kTPM_Chnl_1,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 7U
+    .dutyCyclePercent = 0U
   },
   {
     .chnlNumber = kTPM_Chnl_2,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 7U
+    .dutyCyclePercent = 0U
   }
 };
 

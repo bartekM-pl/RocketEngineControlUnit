@@ -10,22 +10,76 @@
 #include "MKL27Z4.h"
 #include "fsl_gpio.h"
 #include "peripherals.h"
+#include "utils.h"
 #include "servo.h"
 
-Servo_cfg_t Servo_cfg_d;
-float servo1_percentage = 0.0f;
-float servo2_percentage = 0.0f;
-float servo3_percentage = 0.0f;
+void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
+                            tpm_chnl_t chnlNumber,
+                            tpm_pwm_mode_t currentPwmMode,
+                            float dutyCyclePercent);
+
+static Servo_cfg_t Servo_cfg_d;
+static float servo1_percentage = 0.0f;
+static float servo2_percentage = 0.0f;
+static float servo3_percentage = 0.0f;
+static float servo1_pulse = 0.0f;
+static float servo2_pulse = 0.0f;
+static float servo3_pulse = 0.0f;
+static float servo1_lastDir = 0;
+static float servo2_lastDir = 0;
+static float servo3_lastDir = 0;
+
+static uint32_t periodic_timer = 0;
+static uint16_t servo1_counter = 1000;
+static uint16_t servo2_counter = 1000;
+static uint16_t servo3_counter = 1000;
 
 void Servo_init(){
-	Servo_cfg_d.Servo1_open  = 2.0f;
-	Servo_cfg_d.Servo1_close = 1.0f;
-	Servo_cfg_d.Servo2_open  = 2.0f;
-	Servo_cfg_d.Servo2_close = 1.0f;
+	Servo_cfg_d.Servo1_open  = 2.5f;//2.5f;
+	Servo_cfg_d.Servo1_close = 0.5f;//0.5f;
+	Servo_cfg_d.Servo2_open  = 2.5f;
+	Servo_cfg_d.Servo2_close = 0.5f;
 	Servo_cfg_d.Servo3_open  = 2.0f;
 	Servo_cfg_d.Servo3_close = 1.0f;
 
-	Servo_MOV_close();
+	servo1_pulse = Servo_cfg_d.Servo1_close;
+	servo2_pulse = Servo_cfg_d.Servo2_close;
+	servo3_pulse = Servo_cfg_d.Servo3_close;
+
+	//Servo_MOV_close();
+}
+
+void Servo_srv(){
+	if((periodic_timer+10) <= SysTick_getTimeMs()){
+		periodic_timer = SysTick_getTimeMs();
+
+			if(servo1_counter < 300){
+				servo1_counter++;
+			} else if(servo1_counter == 300){
+				servo1_counter++;
+				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
+													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
+			} else if(servo1_counter < 400){
+				servo1_counter++;
+			} else if(servo1_counter == 400){
+				servo1_counter++;
+				Servo_Dis(1);
+			}
+
+
+			if(servo2_counter < 300){
+				servo2_counter++;
+			} else if(servo2_counter == 300){
+				servo2_counter++;
+				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
+													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
+			} else if(servo2_counter < 400){
+				servo2_counter++;
+			} else if(servo2_counter == 400){
+				servo2_counter++;
+				Servo_Dis(2);
+			}
+	}
 }
 
 void Servo_setCfg(uint8_t servo_no, float open, float close){		//<<--------- dodać zapis konfiguracji do FLASH/EEPROM
@@ -75,32 +129,56 @@ void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
 //Ch1 -> servo 3
 //Ch2 -> servo 1
 void Servo_setPulse(uint8_t chan, float pulse_ms){
-	chan = (chan+1)%3;
-	float pwm = 5.0f*pulse_ms;
-	TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, chan, kTPM_EdgeAlignedPwm, pwm);
+	uint8_t pos_update = 0;
 
 	switch(chan){
 			case 1:
-				servo1_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo1_close)
-										   / (Servo_cfg_d.Servo1_open - Servo_cfg_d.Servo1_close);
+				if(pulse_ms != servo1_pulse){
+					pos_update = 1;
+					servo1_counter = 0;
+					servo1_lastDir = (pulse_ms > servo1_pulse)?(-1.0f):(1.0f);
+					servo1_pulse = pulse_ms;
+					servo1_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo1_close)
+									   / (Servo_cfg_d.Servo1_open - Servo_cfg_d.Servo1_close);
+				}
 				break;
 			case 2:
-				servo2_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo2_close)
-										   / (Servo_cfg_d.Servo2_open - Servo_cfg_d.Servo2_close);
+				if(pulse_ms != servo2_pulse){
+					pos_update = 1;
+					servo2_counter = 0;
+					servo2_lastDir = (pulse_ms > servo2_pulse)?(-1.0f):(1.0f);
+					servo2_pulse = pulse_ms;
+					servo2_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo2_close)
+									   / (Servo_cfg_d.Servo2_open - Servo_cfg_d.Servo2_close);
+				}
 				break;
 			case 3:
-				servo3_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo3_close)
-										   / (Servo_cfg_d.Servo3_open - Servo_cfg_d.Servo3_close);
+				if(pulse_ms != servo3_pulse){
+					pos_update = 1;
+					servo3_counter = 0;
+					servo3_pulse = pulse_ms;
+					servo3_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo3_close)
+									   / (Servo_cfg_d.Servo3_open - Servo_cfg_d.Servo3_close);
+				}
 				break;
 		}
+
+		if(pos_update){
+			float pwm = 5.0f*pulse_ms;
+			Servo_En(chan);
+			TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (chan+1)%3, kTPM_EdgeAlignedPwm, pwm);
+		}
+
 }
 
 void Servo_MOV_open(){
 	Servo_setPulse(1, Servo_cfg_d.Servo1_open);
+	Servo_setPulse(2, Servo_cfg_d.Servo2_open);
 }
 
 void Servo_MOV_close(){
 	Servo_setPulse(1, Servo_cfg_d.Servo1_close);
+	Servo_setPulse(2, Servo_cfg_d.Servo2_close);
 }
 
 float Servo_getPercentage(uint8_t servo_no){
@@ -113,4 +191,12 @@ float Servo_getPercentage(uint8_t servo_no){
 			return servo3_percentage;
 	}
 	return -1.0f;
+}
+
+void Servo_En(uint8_t chan){
+
+}
+
+void Servo_Dis(uint8_t chan){
+		TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (chan+1)%3, kTPM_EdgeAlignedPwm, 0);
 }

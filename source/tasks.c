@@ -6,9 +6,9 @@
  */
 
 #include "MKL27Z4.h"
-//#include "gps.h"
+#include "servo.h"
 #include "lora.h"
-//#include "LPS25HB.h"
+#include "igniter.h"
 #include "analog.h"
 #include "utils.h"
 #include "tasks.h"
@@ -39,9 +39,17 @@ void Task_Analog(){
 	Analog_handler();
 }
 
+void Task_IGN(){
+	IGN_srv();
+}
+
 void Task_RF_simple(){
 	//LORA_Send_Test_Packet();
 	//LORA_Send_Bin_Packet(system, time, lps, gnss);
 	//LORA_Send_BinMin_Packet(system, time, lps, gnss);
 	LORA_receive();
+}
+
+void Task_Servo(){
+	Servo_srv();
 }
