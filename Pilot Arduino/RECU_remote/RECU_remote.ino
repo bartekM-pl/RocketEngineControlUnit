@@ -147,7 +147,7 @@ tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t mov, uint8_t abr
   Serial.print(" Ign:");
   Serial.print(ign);
   Serial.print(" MOV:");
-  Serial.print("NULL");
+  Serial.print(mov);
   Serial.print(" ABORT:");
   Serial.println(abrt);
 
