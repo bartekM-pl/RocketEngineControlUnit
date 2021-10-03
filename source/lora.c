@@ -25,11 +25,11 @@ static uint32_t packet_counter = 0;
 static uint8_t TXslot_status = 0;
 
 void LORA_ON(){
-	GPIO_PinWrite(GPIOC, 2, 1);
+	//GPIO_PinWrite(GPIOC, 2, 1);
 }
 
 void LORA_OFF(){
-	GPIO_PinWrite(GPIOC, 2, 0);
+	//GPIO_PinWrite(GPIOC, 2, 0);
 }
 
 bool SX126X_begin() {

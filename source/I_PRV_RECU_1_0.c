@@ -72,15 +72,23 @@ int main(void) {
 
     printf("Hello World\n");
 
+    IGN_set(1, 1);
+    IGN_set(1, 0);
+    IGN_set(2, 1);
+    IGN_set(2, 0);
+    LED_Pulse(1, 500);
+
+
+
     while(1) {
 
         	//Task_sensors(&system_d, &LPS25HB_d);				 //Press, IMU, Analog meas
         	//Task_GNSS(&GNSS_d);									 //GNSS receiver handler
         //Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
-    	Task_Analog();
-    	Task_RF_simple();
-    	Task_Servo();
-    	Task_IGN();
+    	//Task_Analog();
+    	//Task_RF_simple();
+    	//Task_Servo();
+    	//Task_IGN();
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 

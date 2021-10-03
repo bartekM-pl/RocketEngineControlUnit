@@ -42,33 +42,33 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_IGN_SW2_PIN_MASK (1U << 0U)      /*!<@brief PORT pin mask */
                                                         /* @} */
 
-/*! @name PORTA1 (number 11), RS_DIR
+/*! @name PORTA1 (number 11), IGN_DET2
   @{ */
 
 /* Symbols to be used with GPIO driver */
-#define BOARD_INITPINS_RS_DIR_FGPIO FGPIOA             /*!<@brief FGPIO peripheral base pointer */
-#define BOARD_INITPINS_RS_DIR_GPIO GPIOA               /*!<@brief GPIO peripheral base pointer */
-#define BOARD_INITPINS_RS_DIR_GPIO_PIN_MASK (1U << 1U) /*!<@brief GPIO pin mask */
+#define BOARD_INITPINS_IGN_DET2_FGPIO FGPIOA             /*!<@brief FGPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET2_GPIO GPIOA               /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET2_GPIO_PIN_MASK (1U << 1U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITPINS_RS_DIR_PORT PORTA               /*!<@brief PORT peripheral base pointer */
-#define BOARD_INITPINS_RS_DIR_PIN 1U                   /*!<@brief PORT pin number */
-#define BOARD_INITPINS_RS_DIR_PIN_MASK (1U << 1U)      /*!<@brief PORT pin mask */
-                                                       /* @} */
+#define BOARD_INITPINS_IGN_DET2_PORT PORTA               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET2_PIN 1U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_IGN_DET2_PIN_MASK (1U << 1U)      /*!<@brief PORT pin mask */
+                                                         /* @} */
 
-/*! @name PORTA2 (number 12), PWR_EN
+/*! @name PORTA2 (number 12), IGN_DET1
   @{ */
 
 /* Symbols to be used with GPIO driver */
-#define BOARD_INITPINS_PWR_EN_FGPIO FGPIOA             /*!<@brief FGPIO peripheral base pointer */
-#define BOARD_INITPINS_PWR_EN_GPIO GPIOA               /*!<@brief GPIO peripheral base pointer */
-#define BOARD_INITPINS_PWR_EN_GPIO_PIN_MASK (1U << 2U) /*!<@brief GPIO pin mask */
+#define BOARD_INITPINS_IGN_DET1_FGPIO FGPIOA             /*!<@brief FGPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET1_GPIO GPIOA               /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET1_GPIO_PIN_MASK (1U << 2U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITPINS_PWR_EN_PORT PORTA               /*!<@brief PORT peripheral base pointer */
-#define BOARD_INITPINS_PWR_EN_PIN 2U                   /*!<@brief PORT pin number */
-#define BOARD_INITPINS_PWR_EN_PIN_MASK (1U << 2U)      /*!<@brief PORT pin mask */
-                                                       /* @} */
+#define BOARD_INITPINS_IGN_DET1_PORT PORTA               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_IGN_DET1_PIN 2U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_IGN_DET1_PIN_MASK (1U << 2U)      /*!<@brief PORT pin mask */
+                                                         /* @} */
 
 /*! @name PORTA20 (number 19), LED2
   @{ */
@@ -93,19 +93,19 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_VBAT_SENS_PIN_MASK (1U << 0U)      /*!<@brief PORT pin mask */
                                                           /* @} */
 
-/*! @name PORTB1 (number 21), LED1
+/*! @name PORTB1 (number 21), PWR2_EN
   @{ */
 
 /* Symbols to be used with GPIO driver */
-#define BOARD_INITPINS_LED1_FGPIO FGPIOB             /*!<@brief FGPIO peripheral base pointer */
-#define BOARD_INITPINS_LED1_GPIO GPIOB               /*!<@brief GPIO peripheral base pointer */
-#define BOARD_INITPINS_LED1_GPIO_PIN_MASK (1U << 1U) /*!<@brief GPIO pin mask */
+#define BOARD_INITPINS_PWR2_EN_FGPIO FGPIOB             /*!<@brief FGPIO peripheral base pointer */
+#define BOARD_INITPINS_PWR2_EN_GPIO GPIOB               /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_PWR2_EN_GPIO_PIN_MASK (1U << 1U) /*!<@brief GPIO pin mask */
 
 /* Symbols to be used with PORT driver */
-#define BOARD_INITPINS_LED1_PORT PORTB               /*!<@brief PORT peripheral base pointer */
-#define BOARD_INITPINS_LED1_PIN 1U                   /*!<@brief PORT pin number */
-#define BOARD_INITPINS_LED1_PIN_MASK (1U << 1U)      /*!<@brief PORT pin mask */
-                                                     /* @} */
+#define BOARD_INITPINS_PWR2_EN_PORT PORTB               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_PWR2_EN_PIN 1U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_PWR2_EN_PIN_MASK (1U << 1U)      /*!<@brief PORT pin mask */
+                                                        /* @} */
 
 /*! @name PORTC4 (number 25), LORA_CS
   @{ */
@@ -148,6 +148,34 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_LORA_BUSY_PIN 5U                   /*!<@brief PORT pin number */
 #define BOARD_INITPINS_LORA_BUSY_PIN_MASK (1U << 5U)      /*!<@brief PORT pin mask */
                                                           /* @} */
+
+/*! @name PORTE30 (number 9), IGN_SW1
+  @{ */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITPINS_IGN_SW1_FGPIO FGPIOE              /*!<@brief FGPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_SW1_GPIO GPIOE                /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_IGN_SW1_GPIO_PIN_MASK (1U << 30U) /*!<@brief GPIO pin mask */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_IGN_SW1_PORT PORTE                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_IGN_SW1_PIN 30U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_IGN_SW1_PIN_MASK (1U << 30U)      /*!<@brief PORT pin mask */
+                                                         /* @} */
+
+/*! @name PORTA4 (number 14), PWR_EN
+  @{ */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITPINS_PWR_EN_FGPIO FGPIOA             /*!<@brief FGPIO peripheral base pointer */
+#define BOARD_INITPINS_PWR_EN_GPIO GPIOA               /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_PWR_EN_GPIO_PIN_MASK (1U << 4U) /*!<@brief GPIO pin mask */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_PWR_EN_PORT PORTA               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_PWR_EN_PIN 4U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_PWR_EN_PIN_MASK (1U << 4U)      /*!<@brief PORT pin mask */
+                                                       /* @} */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.

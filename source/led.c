@@ -21,18 +21,10 @@ void LED_srv(){
 	} else {
 		GPIO_PinWrite(GPIOA, 20, 1);
 	}
-
-	if(LED2){
-		LED2--;
-		GPIO_PinWrite(GPIOB, 1, 0);
-	} else {
-		GPIO_PinWrite(GPIOB, 1, 1);
-	}
 }
 
 void LED_Pulse(uint8_t LED_no, uint16_t duration_ms){
 	if(LED_no == 1) LED1 = duration_ms;
-	else if(LED_no == 2) LED2 = duration_ms;
 }
 
 void LED_shortPulse(uint8_t LED_no){

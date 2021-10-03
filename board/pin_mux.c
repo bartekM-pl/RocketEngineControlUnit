@@ -14,15 +14,16 @@ mcu_data: ksdk2_0
 processor_version: 10.0.0
 pin_labels:
 - {pin_num: '1', pin_signal: PTE0/CLKOUT32K/SPI1_MISO/LPUART1_TX/RTC_CLKOUT/CMP0_OUT/I2C1_SDA, label: IGN_SW2, identifier: IGN_SW2}
-- {pin_num: '9', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, label: IGN_SW1, identifier: IGN_DET2}
-- {pin_num: '11', pin_signal: PTA1/LPUART0_RX/TPM2_CH0, label: RS_DIR, identifier: RS_DIR}
-- {pin_num: '12', pin_signal: PTA2/LPUART0_TX/TPM2_CH1, label: PWR_EN, identifier: PWR_EN}
+- {pin_num: '9', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, label: IGN_SW1, identifier: IGN_SW1}
+- {pin_num: '11', pin_signal: PTA1/LPUART0_RX/TPM2_CH0, label: IGN_DET2, identifier: IGN_DET2}
+- {pin_num: '12', pin_signal: PTA2/LPUART0_TX/TPM2_CH1, label: IGN_DET1, identifier: IGN_DET1}
 - {pin_num: '19', pin_signal: PTA20/RESET_b, label: LED2, identifier: LED2}
 - {pin_num: '20', pin_signal: ADC0_SE8/PTB0/LLWU_P5/I2C0_SCL/TPM1_CH0, label: VBAT_SENS, identifier: VBAT_SENS}
-- {pin_num: '21', pin_signal: ADC0_SE9/PTB1/I2C0_SDA/TPM1_CH1, label: LED1, identifier: LED1}
+- {pin_num: '21', pin_signal: ADC0_SE9/PTB1/I2C0_SDA/TPM1_CH1, label: PWR2_EN, identifier: PWR2_EN}
 - {pin_num: '25', pin_signal: PTC4/LLWU_P8/SPI0_SS/LPUART1_TX/TPM0_CH3/I2S0_MCLK, label: LORA_CS, identifier: LORA_CS}
 - {pin_num: '29', pin_signal: PTD4/LLWU_P14/SPI1_SS/UART2_RX/TPM0_CH4/FXIO0_D4, label: LORA_RST, identifier: LORA_RST}
 - {pin_num: '30', pin_signal: ADC0_SE6b/PTD5/SPI1_SCK/UART2_TX/TPM0_CH5/FXIO0_D5, label: LORA_BUSY, identifier: LORA_BUSY}
+- {pin_num: '14', pin_signal: PTA4/I2C1_SDA/TPM0_CH1/NMI_b, label: PWR_EN, identifier: PWR_EN}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -56,8 +57,8 @@ BOARD_InitPins:
   - {pin_num: '1', peripheral: GPIOE, signal: 'GPIO, 0', pin_signal: PTE0/CLKOUT32K/SPI1_MISO/LPUART1_TX/RTC_CLKOUT/CMP0_OUT/I2C1_SDA, direction: OUTPUT, pull_select: no_init}
   - {pin_num: '10', peripheral: SWD, signal: CLK, pin_signal: PTA0/TPM0_CH5/SWD_CLK}
   - {pin_num: '13', peripheral: SWD, signal: DIO, pin_signal: PTA3/I2C1_SCL/TPM0_CH0/SWD_DIO}
-  - {pin_num: '11', peripheral: GPIOA, signal: 'GPIO, 1', pin_signal: PTA1/LPUART0_RX/TPM2_CH0, direction: OUTPUT}
-  - {pin_num: '12', peripheral: GPIOA, signal: 'GPIO, 2', pin_signal: PTA2/LPUART0_TX/TPM2_CH1, direction: OUTPUT}
+  - {pin_num: '11', peripheral: GPIOA, signal: 'GPIO, 1', pin_signal: PTA1/LPUART0_RX/TPM2_CH0, direction: INPUT}
+  - {pin_num: '12', peripheral: GPIOA, signal: 'GPIO, 2', pin_signal: PTA2/LPUART0_TX/TPM2_CH1, direction: INPUT}
   - {pin_num: '17', peripheral: LPUART1, signal: RX, pin_signal: EXTAL0/PTA18/LPUART1_RX/TPM_CLKIN0}
   - {pin_num: '18', peripheral: LPUART1, signal: TX, pin_signal: XTAL0/PTA19/LPUART1_TX/TPM_CLKIN1/LPTMR0_ALT1}
   - {pin_num: '19', peripheral: GPIOA, signal: 'GPIO, 20', pin_signal: PTA20/RESET_b, direction: OUTPUT, passive_filter: disable}
@@ -74,7 +75,8 @@ BOARD_InitPins:
   - {pin_num: '30', peripheral: GPIOD, signal: 'GPIO, 5', pin_signal: ADC0_SE6b/PTD5/SPI1_SCK/UART2_TX/TPM0_CH5/FXIO0_D5, direction: INPUT}
   - {pin_num: '31', peripheral: FLEXIO, signal: 'D, 6', pin_signal: ADC0_SE7b/PTD6/LLWU_P15/SPI1_MOSI/LPUART0_RX/SPI1_MISO/FXIO0_D6}
   - {pin_num: '32', peripheral: FLEXIO, signal: 'D, 7', pin_signal: PTD7/SPI1_MISO/LPUART0_TX/SPI1_MOSI/FXIO0_D7}
-  - {pin_num: '9', peripheral: ADC0, signal: 'SE, 23', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, identifier: ''}
+  - {pin_num: '9', peripheral: GPIOE, signal: 'GPIO, 30', pin_signal: DAC0_OUT/ADC0_SE23/CMP0_IN4/PTE30/TPM0_CH3/TPM_CLKIN1/LPUART1_TX/LPTMR0_ALT1, direction: OUTPUT}
+  - {pin_num: '14', peripheral: GPIOA, signal: 'GPIO, 4', pin_signal: PTA4/I2C1_SDA/TPM0_CH1/NMI_b, direction: OUTPUT, pull_enable: disable}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -98,18 +100,25 @@ void BOARD_InitPins(void)
     /* Port E Clock Gate Control: Clock enabled */
     CLOCK_EnableClock(kCLOCK_PortE);
 
-    gpio_pin_config_t RS_DIR_config = {
-        .pinDirection = kGPIO_DigitalOutput,
+    gpio_pin_config_t IGN_DET2_config = {
+        .pinDirection = kGPIO_DigitalInput,
         .outputLogic = 0U
     };
     /* Initialize GPIO functionality on pin PTA1 (pin 11)  */
-    GPIO_PinInit(BOARD_INITPINS_RS_DIR_GPIO, BOARD_INITPINS_RS_DIR_PIN, &RS_DIR_config);
+    GPIO_PinInit(BOARD_INITPINS_IGN_DET2_GPIO, BOARD_INITPINS_IGN_DET2_PIN, &IGN_DET2_config);
+
+    gpio_pin_config_t IGN_DET1_config = {
+        .pinDirection = kGPIO_DigitalInput,
+        .outputLogic = 0U
+    };
+    /* Initialize GPIO functionality on pin PTA2 (pin 12)  */
+    GPIO_PinInit(BOARD_INITPINS_IGN_DET1_GPIO, BOARD_INITPINS_IGN_DET1_PIN, &IGN_DET1_config);
 
     gpio_pin_config_t PWR_EN_config = {
         .pinDirection = kGPIO_DigitalOutput,
         .outputLogic = 0U
     };
-    /* Initialize GPIO functionality on pin PTA2 (pin 12)  */
+    /* Initialize GPIO functionality on pin PTA4 (pin 14)  */
     GPIO_PinInit(BOARD_INITPINS_PWR_EN_GPIO, BOARD_INITPINS_PWR_EN_PIN, &PWR_EN_config);
 
     gpio_pin_config_t LED2_config = {
@@ -119,12 +128,12 @@ void BOARD_InitPins(void)
     /* Initialize GPIO functionality on pin PTA20 (pin 19)  */
     GPIO_PinInit(BOARD_INITPINS_LED2_GPIO, BOARD_INITPINS_LED2_PIN, &LED2_config);
 
-    gpio_pin_config_t LED1_config = {
+    gpio_pin_config_t PWR2_EN_config = {
         .pinDirection = kGPIO_DigitalOutput,
         .outputLogic = 0U
     };
     /* Initialize GPIO functionality on pin PTB1 (pin 21)  */
-    GPIO_PinInit(BOARD_INITPINS_LED1_GPIO, BOARD_INITPINS_LED1_PIN, &LED1_config);
+    GPIO_PinInit(BOARD_INITPINS_PWR2_EN_GPIO, BOARD_INITPINS_PWR2_EN_PIN, &PWR2_EN_config);
 
     gpio_pin_config_t LORA_CS_config = {
         .pinDirection = kGPIO_DigitalOutput,
@@ -154,11 +163,18 @@ void BOARD_InitPins(void)
     /* Initialize GPIO functionality on pin PTE0 (pin 1)  */
     GPIO_PinInit(BOARD_INITPINS_IGN_SW2_GPIO, BOARD_INITPINS_IGN_SW2_PIN, &IGN_SW2_config);
 
+    gpio_pin_config_t IGN_SW1_config = {
+        .pinDirection = kGPIO_DigitalOutput,
+        .outputLogic = 0U
+    };
+    /* Initialize GPIO functionality on pin PTE30 (pin 9)  */
+    GPIO_PinInit(BOARD_INITPINS_IGN_SW1_GPIO, BOARD_INITPINS_IGN_SW1_PIN, &IGN_SW1_config);
+
     /* PORTA0 (pin 10) is configured as SWD_CLK */
     PORT_SetPinMux(PORTA, 0U, kPORT_MuxAlt7);
 
     /* PORTA1 (pin 11) is configured as PTA1 */
-    PORT_SetPinMux(BOARD_INITPINS_RS_DIR_PORT, BOARD_INITPINS_RS_DIR_PIN, kPORT_MuxAsGpio);
+    PORT_SetPinMux(BOARD_INITPINS_IGN_DET2_PORT, BOARD_INITPINS_IGN_DET2_PIN, kPORT_MuxAsGpio);
 
     /* PORTA18 (pin 17) is configured as LPUART1_RX */
     PORT_SetPinMux(PORTA, 18U, kPORT_MuxAlt3);
@@ -167,7 +183,7 @@ void BOARD_InitPins(void)
     PORT_SetPinMux(PORTA, 19U, kPORT_MuxAlt3);
 
     /* PORTA2 (pin 12) is configured as PTA2 */
-    PORT_SetPinMux(BOARD_INITPINS_PWR_EN_PORT, BOARD_INITPINS_PWR_EN_PIN, kPORT_MuxAsGpio);
+    PORT_SetPinMux(BOARD_INITPINS_IGN_DET1_PORT, BOARD_INITPINS_IGN_DET1_PIN, kPORT_MuxAsGpio);
 
     /* PORTA20 (pin 19) is configured as PTA20 */
     PORT_SetPinMux(BOARD_INITPINS_LED2_PORT, BOARD_INITPINS_LED2_PIN, kPORT_MuxAsGpio);
@@ -182,11 +198,21 @@ void BOARD_InitPins(void)
     /* PORTA3 (pin 13) is configured as SWD_DIO */
     PORT_SetPinMux(PORTA, 3U, kPORT_MuxAlt7);
 
+    /* PORTA4 (pin 14) is configured as PTA4 */
+    PORT_SetPinMux(BOARD_INITPINS_PWR_EN_PORT, BOARD_INITPINS_PWR_EN_PIN, kPORT_MuxAsGpio);
+
+    PORTA->PCR[4] = ((PORTA->PCR[4] &
+                      /* Mask bits to zero which are setting */
+                      (~(PORT_PCR_PE_MASK | PORT_PCR_ISF_MASK)))
+
+                     /* Pull Enable: Internal pullup or pulldown resistor is not enabled on the corresponding pin. */
+                     | PORT_PCR_PE(kPORT_PullDisable));
+
     /* PORTB0 (pin 20) is configured as ADC0_SE8 */
     PORT_SetPinMux(BOARD_INITPINS_VBAT_SENS_PORT, BOARD_INITPINS_VBAT_SENS_PIN, kPORT_PinDisabledOrAnalog);
 
     /* PORTB1 (pin 21) is configured as PTB1 */
-    PORT_SetPinMux(BOARD_INITPINS_LED1_PORT, BOARD_INITPINS_LED1_PIN, kPORT_MuxAsGpio);
+    PORT_SetPinMux(BOARD_INITPINS_PWR2_EN_PORT, BOARD_INITPINS_PWR2_EN_PIN, kPORT_MuxAsGpio);
 
     PORTB->PCR[1] = ((PORTB->PCR[1] &
                       /* Mask bits to zero which are setting */
@@ -232,8 +258,8 @@ void BOARD_InitPins(void)
     /* PORTE0 (pin 1) is configured as PTE0 */
     PORT_SetPinMux(BOARD_INITPINS_IGN_SW2_PORT, BOARD_INITPINS_IGN_SW2_PIN, kPORT_MuxAsGpio);
 
-    /* PORTE30 (pin 9) is configured as ADC0_SE23 */
-    PORT_SetPinMux(PORTE, 30U, kPORT_PinDisabledOrAnalog);
+    /* PORTE30 (pin 9) is configured as PTE30 */
+    PORT_SetPinMux(BOARD_INITPINS_IGN_SW1_PORT, BOARD_INITPINS_IGN_SW1_PIN, kPORT_MuxAsGpio);
 
     SIM->SOPT5 = ((SIM->SOPT5 &
                    /* Mask bits to zero which are setting */
