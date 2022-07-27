@@ -18,6 +18,11 @@
 #define IGN2_PORT GPIOE
 #define IGN2_PIN  0
 
+#define IGN1_DET_PORT GPIOA
+#define IGN1_DET_PIN  2
+#define IGN2_DET_PORT GPIOA
+#define IGN2_DET_PIN  1
+
 static uint32_t periodic_timer = 0;
 static uint16_t IGN1_counter = 0;
 static uint16_t IGN2_counter = 0;
@@ -27,31 +32,37 @@ void IGN_srv(){
 		periodic_timer = SysTick_getTimeMs();
 
 		if(IGN_getState(1)){
-			if(IGN1_counter < 10)
+			if(IGN1_counter < 3)
 				IGN1_counter++;
 			else{
 				IGN_set(1, 0);
-				IGN1_counter = 10;
+				IGN1_counter = 3;
 			}
 		}
 
 		if(IGN_getState(2)){
-			if(IGN2_counter < 10)
+			if(IGN2_counter < 3)
 				IGN2_counter++;
 			else{
 				IGN_set(2, 0);
-				IGN2_counter = 10;
+				IGN2_counter = 3;
 			}
 		}
 	}
 }
 
 uint8_t IGN1_check(){
-	return 0;
+	if(!GPIO_PinRead(IGN1_DET_PORT, IGN1_DET_PIN))
+		return 1;
+	else
+		return 0;
 }
 
 uint8_t IGN2_check(){
-	return 0;
+	if(!GPIO_PinRead(IGN2_DET_PORT, IGN2_DET_PIN))
+		return 1;
+	else
+		return 0;
 }
 
 uint8_t IGN_getState(uint8_t ign_no){

@@ -13,6 +13,11 @@
 #include "utils.h"
 #include "servo.h"
 
+#define PWR1_EN_PORT GPIOA
+#define PWR1_EN_PIN  4
+#define PWR2_EN_PORT GPIOB
+#define PWR2_EN_PIN  1
+
 void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
                             tpm_chnl_t chnlNumber,
                             tpm_pwm_mode_t currentPwmMode,
@@ -35,12 +40,14 @@ static uint16_t servo2_counter = 1000;
 static uint16_t servo3_counter = 1000;
 
 void Servo_init(){
-	Servo_cfg_d.Servo1_open  = 2.5f;//2.5f;
-	Servo_cfg_d.Servo1_close = 0.5f;//0.5f;
-	Servo_cfg_d.Servo2_open  = 2.5f;
-	Servo_cfg_d.Servo2_close = 0.5f;
-	Servo_cfg_d.Servo3_open  = 2.0f;
-	Servo_cfg_d.Servo3_close = 1.0f;
+	Servo_cfg_d.Servo1_open  = 2.35f;//2.5f;
+	Servo_cfg_d.Servo1_close = 1.47f;//0.5f;
+
+	Servo_cfg_d.Servo2_open  = 2.30f;
+	Servo_cfg_d.Servo2_close = 1.42f;
+
+	Servo_cfg_d.Servo3_open  = 2.4f;
+	Servo_cfg_d.Servo3_close = 0.5f;
 
 	servo1_pulse = Servo_cfg_d.Servo1_close;
 	servo2_pulse = Servo_cfg_d.Servo2_close;
@@ -55,13 +62,13 @@ void Servo_srv(){
 
 			if(servo1_counter < 300){
 				servo1_counter++;
+//			} else if(servo1_counter == 300){
+//				servo1_counter++;
+//				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
+//													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
+//			} else if(servo1_counter < 400){
+//				servo1_counter++;
 			} else if(servo1_counter == 300){
-				servo1_counter++;
-				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
-													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
-			} else if(servo1_counter < 400){
-				servo1_counter++;
-			} else if(servo1_counter == 400){
 				servo1_counter++;
 				Servo_Dis(1);
 			}
@@ -69,13 +76,13 @@ void Servo_srv(){
 
 			if(servo2_counter < 300){
 				servo2_counter++;
+//			} else if(servo2_counter == 300){
+//				servo2_counter++;
+//				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
+//													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
+//			} else if(servo2_counter < 400){
+//				servo2_counter++;
 			} else if(servo2_counter == 300){
-				servo2_counter++;
-				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
-													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
-			} else if(servo2_counter < 400){
-				servo2_counter++;
-			} else if(servo2_counter == 400){
 				servo2_counter++;
 				Servo_Dis(2);
 			}
@@ -194,9 +201,17 @@ float Servo_getPercentage(uint8_t servo_no){
 }
 
 void Servo_En(uint8_t chan){
-
+	if(chan == 1)
+		GPIO_PinWrite(PWR1_EN_PORT, PWR1_EN_PIN, 1);
+	else
+		GPIO_PinWrite(PWR2_EN_PORT, PWR2_EN_PIN, 1);
 }
 
 void Servo_Dis(uint8_t chan){
 		TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (chan+1)%3, kTPM_EdgeAlignedPwm, 0);
+
+		if(chan == 1)
+			GPIO_PinWrite(PWR1_EN_PORT, PWR1_EN_PIN, 0);
+		else
+			GPIO_PinWrite(PWR2_EN_PORT, PWR2_EN_PIN, 0);
 }

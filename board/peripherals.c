@@ -304,61 +304,6 @@ static void NVIC_init(void) {
 } */
 
 /***********************************************************************************************************************
- * FLEXIO initialization code
- **********************************************************************************************************************/
-/* clang-format off */
-/* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-instance:
-- name: 'FLEXIO'
-- type: 'flexio_i2c_master'
-- mode: 'polling'
-- custom_name_enabled: 'false'
-- type_id: 'flexio_i2c_master_337812fef13382b42ae08a3bbf349c7c'
-- functional_group: 'BOARD_InitPeripherals'
-- peripheral: 'FLEXIO'
-- config_sets:
-  - fsl_flexio_i2c_master:
-    - clockSource: 'FlexIoClock'
-    - clockSourceFreq: 'BOARD_BootClockRUN'
-    - peripheralConfig:
-      - SDAPinIndex: '6'
-      - SCLPinIndex: '7'
-      - shifterIndex_0: '0'
-      - shifterIndex_1: '1'
-      - timerIndex_0: '0'
-      - timerIndex_1: '1'
-      - timerIndex_2: '2'
-    - config:
-      - enableMaster: 'true'
-      - enableInDoze: 'false'
-      - enableInDebug: 'true'
-      - enableFastAccess: 'false'
-      - baudRate_Bps: '100000'
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
-/* clang-format on */
-/* FlexIO peripheral configuration */
-FLEXIO_I2C_Type FLEXIO_peripheralConfig = {
-  .flexioBase = FLEXIO_PERIPHERAL,
-  .SDAPinIndex = 6,
-  .SCLPinIndex = 7,
-  .shifterIndex = {0, 1},
-  .timerIndex = {0, 1, 2}
-};
-/* I2C master configuration */
-flexio_i2c_master_config_t FLEXIO_config = {
-  .enableMaster = true,
-  .enableInDoze = false,
-  .enableInDebug = true,
-  .enableFastAccess = false,
-  .baudRate_Bps = 100000UL
-};
-
-static void FLEXIO_init(void) {
-  /* Master initialization */
-  FLEXIO_I2C_MasterInit(&FLEXIO_peripheralConfig, &FLEXIO_config, FLEXIO_CLK_FREQ);
-}
-
-/***********************************************************************************************************************
  * Initialization functions
  **********************************************************************************************************************/
 void BOARD_InitPeripherals(void)
@@ -367,7 +312,6 @@ void BOARD_InitPeripherals(void)
   ADC0_init();
   SPI0_init();
   TPM0_init();
-  FLEXIO_init();
 }
 
 /***********************************************************************************************************************

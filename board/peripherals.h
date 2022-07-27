@@ -14,7 +14,6 @@
 #include "fsl_spi.h"
 #include "fsl_clock.h"
 #include "fsl_tpm.h"
-#include "fsl_flexio_i2c_master.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -47,10 +46,6 @@ extern "C" {
 #define TPM0_IRQN TPM0_IRQn
 /* TPM0 interrupt handler identifier. */
 #define TPM0_IRQHANDLER TPM0_IRQHandler
-/* Definition of peripheral ID */
-#define FLEXIO_PERIPHERAL FLEXIO
-/* Definition of the clock source frequency */
-#define FLEXIO_CLK_FREQ 48000000UL
 
 /***********************************************************************************************************************
  * Global variables
@@ -61,10 +56,6 @@ extern const adc16_channel_mux_mode_t ADC0_muxMode;
 extern const adc16_hardware_average_mode_t ADC0_hardwareAverageMode;
 extern const spi_master_config_t SPI0_config;
 extern const tpm_config_t TPM0_config;
-/* FlexIO peripheral configuration */
-extern FLEXIO_I2C_Type FLEXIO_peripheralConfig;
-/* FlexIO I2C master configuration */
-extern flexio_i2c_master_config_t FLEXIO_config;
 
 /***********************************************************************************************************************
  * Initialization functions

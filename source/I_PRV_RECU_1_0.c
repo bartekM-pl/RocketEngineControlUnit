@@ -67,6 +67,8 @@ int main(void) {
     BOARD_InitBootPeripherals();
     SysTick_Config(CLOCK_GetFreq(kCLOCK_CoreSysClk) / 1000U);
 
+    SX126X_begin();
+
     LORA_Init();
     Servo_init();
 
@@ -85,10 +87,10 @@ int main(void) {
         	//Task_sensors(&system_d, &LPS25HB_d);				 //Press, IMU, Analog meas
         	//Task_GNSS(&GNSS_d);									 //GNSS receiver handler
         //Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
-    	//Task_Analog();
-    	//Task_RF_simple();
-    	//Task_Servo();
-    	//Task_IGN();
+    	Task_Analog();
+    	Task_RF_simple();
+    	Task_Servo();
+    	Task_IGN();
         	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
 
 
