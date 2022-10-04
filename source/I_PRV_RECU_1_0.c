@@ -67,7 +67,7 @@ int main(void) {
     BOARD_InitBootPeripherals();
     SysTick_Config(CLOCK_GetFreq(kCLOCK_CoreSysClk) / 1000U);
 
-    SX126X_begin();
+    LORA_rst();
 
     LORA_Init();
     Servo_init();

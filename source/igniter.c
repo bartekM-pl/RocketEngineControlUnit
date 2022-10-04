@@ -39,6 +39,9 @@ void IGN_srv(){
 				IGN1_counter = 3;
 			}
 		}
+		if((IGN1_counter > 2) && (IGN1_counter < 1000)){
+			IGN1_counter++;
+		}
 
 		if(IGN_getState(2)){
 			if(IGN2_counter < 3)
@@ -47,6 +50,9 @@ void IGN_srv(){
 				IGN_set(2, 0);
 				IGN2_counter = 3;
 			}
+		}
+		if((IGN2_counter > 2) && (IGN2_counter < 1000)){
+			IGN2_counter++;
 		}
 	}
 }
@@ -96,4 +102,12 @@ void IGN_set(uint8_t ign_no, uint8_t state){
 			IGN2_counter = 0;
 		}
 	}
+}
+
+uint16_t IGN_getIGN1_cnt(){
+	return IGN1_counter;
+}
+
+uint16_t IGN_getIGN2_cnt(){
+	return IGN2_counter;
 }

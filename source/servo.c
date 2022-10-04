@@ -11,6 +11,7 @@
 #include "fsl_gpio.h"
 #include "peripherals.h"
 #include "utils.h"
+#include "igniter.h"
 #include "servo.h"
 
 #define PWR1_EN_PORT GPIOA
@@ -60,32 +61,32 @@ void Servo_srv(){
 	if((periodic_timer+10) <= SysTick_getTimeMs()){
 		periodic_timer = SysTick_getTimeMs();
 
-			if(servo1_counter < 300){
-				servo1_counter++;
+		if(servo1_counter < 300){
+			servo1_counter++;
 //			} else if(servo1_counter == 300){
 //				servo1_counter++;
 //				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
 //													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
 //			} else if(servo1_counter < 400){
 //				servo1_counter++;
-			} else if(servo1_counter == 300){
-				servo1_counter++;
-				Servo_Dis(1);
-			}
+		} else if(servo1_counter == 300){
+			servo1_counter++;
+			Servo_Dis(1);
+		}
 
 
-			if(servo2_counter < 300){
-				servo2_counter++;
+		if(servo2_counter < 300){
+			servo2_counter++;
 //			} else if(servo2_counter == 300){
 //				servo2_counter++;
 //				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
 //													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
 //			} else if(servo2_counter < 400){
 //				servo2_counter++;
-			} else if(servo2_counter == 300){
-				servo2_counter++;
-				Servo_Dis(2);
-			}
+		} else if(servo2_counter == 300){
+			servo2_counter++;
+			Servo_Dis(2);
+		}
 	}
 }
 
@@ -179,6 +180,8 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 }
 
 void Servo_MOV_open(){
+	if(IGN_getIGN2_cnt() < 200)
+		return;
 	Servo_setPulse(1, Servo_cfg_d.Servo1_open);
 	Servo_setPulse(2, Servo_cfg_d.Servo2_open);
 }

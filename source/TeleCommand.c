@@ -78,7 +78,7 @@ void TC_parser_CMDFS(uint8_t * buf){
 
 	if(((tc_CMDFS_t *)buf)->arm_state){
 		//IGN_set(1, ((tc_CMDFS_t *)buf)->IGN1_state == 1);
-		IGN_set(1, ((tc_CMDFS_t *)buf)->IGN1_state == 1);
+		IGN_set(1, ((tc_CMDFS_t *)buf)->IGN2_state == 1);			//<<<------------ do współpracy z pilotem
 		IGN_set(2, ((tc_CMDFS_t *)buf)->IGN2_state == 1);
 
 		(((tc_CMDFS_t *)buf)->servo1_state) ? Servo_MOV_open() : Servo_MOV_close();

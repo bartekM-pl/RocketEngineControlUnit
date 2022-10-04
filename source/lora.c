@@ -32,14 +32,12 @@ void LORA_OFF(){
 	sx126x_hal_reset(0);
 }
 
-bool SX126X_begin() {
+void LORA_rst() {
 
 	sx126x_hal_reset(0);
 	//if (SX126X_checkDevice()) {
 	//	return true;
 	//}
-
-	return false;
 }
 
 void LORA_setupLoRaTX(uint32_t frequency, int32_t offset, uint8_t modParam1,

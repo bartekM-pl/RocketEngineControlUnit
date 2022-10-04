@@ -75,6 +75,7 @@ typedef enum{
 
 void LORA_ON();
 void LORA_OFF();
+void LORA_rst();
 void LORA_Init();
 void LORA_modeLORA();
 void LORA_modeFSK();
