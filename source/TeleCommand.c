@@ -57,9 +57,10 @@ void TC_parser_CMDMINI(uint8_t * buf){
 	else {
 		if(((tc_CMDMINI_t *)buf)->arm_state){
 			SM_setArmState(1);
-			IGN_set(2, ((tc_CMDMINI_t *)buf)->ign_state == 1);
+			//IGN_set(2, ((tc_CMDMINI_t *)buf)->ign_state == 1);
 			SM_setIgnState(1);
 			(((tc_CMDMINI_t *)buf)->mov_state) ? Servo_MOV_open() : Servo_MOV_close();
+			IGN_set(2, (((tc_CMDMINI_t *)buf)->mov_state));
 			SM_setMovState(((tc_CMDMINI_t *)buf)->mov_state);
 		} else {
 			IGN_set(2, 0);

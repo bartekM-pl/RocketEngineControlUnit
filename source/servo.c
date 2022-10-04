@@ -180,7 +180,7 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 }
 
 void Servo_MOV_open(){
-	if(IGN_getIGN2_cnt() < 200)
+	if(IGN_getIGN2_cnt() < 65)		//don't know why but 65*100ms gives 1000ms...
 		return;
 	Servo_setPulse(1, Servo_cfg_d.Servo1_open);
 	Servo_setPulse(2, Servo_cfg_d.Servo2_open);
