@@ -94,7 +94,8 @@ void TC_parser_CMDMC(uint8_t * buf){
 	((tc_CMDMC_t *)buf)->IGN1_state;
 	((tc_CMDMC_t *)buf)->IGN2_state;
 
-	((tc_CMDMC_t *)buf)->servo_pwr;
+	((tc_CMDMC_t *)buf)->servo1_pwr;
+	((tc_CMDMC_t *)buf)->servo23_pwr;
 	((tc_CMDMC_t *)buf)->servo1;
 	((tc_CMDMC_t *)buf)->servo2;
 	((tc_CMDMC_t *)buf)->servo3;

@@ -47,7 +47,8 @@ typedef struct{
 
 	uint8_t IGN1_state		:1;
 	uint8_t IGN2_state		:1;
-	uint8_t servo_pwr		:1;
+	uint8_t servo1_pwr		:1;
+	uint8_t servo23_pwr		:1;
 	uint8_t					:0;
 
 	uint8_t servo1;

@@ -29,7 +29,8 @@ void TM_HeartBeat(uint8_t * buffer_out){
 	((TM_hearbeat_t *)buffer_out)->ign1_cont  = IGN1_check();
 	((TM_hearbeat_t *)buffer_out)->ign2_state = IGN_getState(2);
 	((TM_hearbeat_t *)buffer_out)->ign2_cont  = IGN2_check();
-	((TM_hearbeat_t *)buffer_out)->servo_pwr  = 0;
+	((TM_hearbeat_t *)buffer_out)->servo1_pwr  = 0;	//------------------------------ dopisać
+	((TM_hearbeat_t *)buffer_out)->servo23_pwr = 0;
 
 	((TM_hearbeat_t *)buffer_out)->servo1 = (int8_t)Servo_getPercentage(1);
 	((TM_hearbeat_t *)buffer_out)->servo2 = (int8_t)Servo_getPercentage(2);
