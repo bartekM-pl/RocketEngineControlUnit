@@ -56,8 +56,26 @@ void SysTick_Handler() {
 }
 
 
+void __attribute__ ((noreturn)) reset_mcu( void )
+{
+	/*
+	* A DSB is required before generating self-reset to ensure all
+	* outstanding transfers are completed. The use of the CPSID I
+	* instruction is optional.
+	*/
+	__disable_irq();
+	 __asm__ __volatile__ ("dsb");
 
+	NVIC_SystemReset();
+}
 
+void boot_loader_start( void )
+{
+	RCM->FM = RCM_FM_FORCEROM_MASK; /* Force next reset to jump to Bootloader ROM, */
+	reset_mcu(); /* now be the next reset */
+
+	for(;;) {} /* Pacify the compiler about returning from a no return function */
+}
 
 
 int main(void) {
@@ -80,21 +98,13 @@ int main(void) {
     IGN_set(2, 0);
     LED_Pulse(1, 500);
 
-
+//    boot_loader_start();
 
     while(1) {
-
-        	//Task_sensors(&system_d, &LPS25HB_d);				 //Press, IMU, Analog meas
-        	//Task_GNSS(&GNSS_d);									 //GNSS receiver handler
-        //Task_RF(&system_d, &Time_d, &LPS25HB_d, &GNSS_d);	 //LORA TX & RX
     	Task_Analog();
     	Task_RF_simple();
     	Task_Servo();
     	Task_IGN();
-        	//Task_Flash(&system_d, &Time_d, &LPS25HB_d, &GNSS_d); //Save data to Flash
-
-
-
 
             __asm volatile ("nop");
         }
