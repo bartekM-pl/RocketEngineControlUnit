@@ -21,7 +21,6 @@ void TimingDelay_Decrement() {
 }
 
 void SysTick_tickHandler(){
-	TimingDelay_Decrement();
 	systick_msCounter++;
 }
 
