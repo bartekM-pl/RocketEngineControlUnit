@@ -9,21 +9,13 @@
 #define UTILS_H_
 #include "MKL27Z4.h"
 
-typedef struct{
-	uint32_t timestamp_ms;
-	uint16_t timestamp_s;
-} RTC_t;
+#define USE_PRINTF
 
-typedef struct{
-	uint16_t vbat_1000;	//Vbat*1000
-	struct{
-		uint8_t GPS_PWR : 1;
-		uint8_t RF_PWR  : 1;
-		uint8_t LOG_ON  : 1;
-		uint8_t REDU	: 1;
-		uint8_t STATE	: 4;
-	} flags;		//system flags
-} system_t;
+#ifdef USE_PRINTF
+#define DEBUG_PRINTF(x); printf(x);
+#else
+#define DEBUG_PRINTF(x);
+#endif
 
 void TimingDelay_Decrement();
 void delay_ms(uint32_t nTime);

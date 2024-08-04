@@ -90,7 +90,7 @@ int main(void) {
     LORA_Init();
     Servo_init();
 
-    printf("Hello World\n");
+    DEBUG_PRINTF("Hello World\n");
 
     IGN_set(1, 1);
     IGN_set(1, 0);
@@ -106,7 +106,7 @@ int main(void) {
     	Task_Servo();
     	Task_IGN();
 
-            __asm volatile ("nop");
-        }
-        return 0 ;
+		__asm volatile ("nop");
+	}
+	return 0 ;
 }

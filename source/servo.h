@@ -24,6 +24,7 @@ void Servo_setCfg(uint8_t servo_no, float open, float close);
 void Servo_setPulse(uint8_t chan, float pulse_ms);
 void Servo_MOV_open();
 void Servo_MOV_close();
+void Servo_MOV_set(uint8_t state);
 float Servo_getPercentage(uint8_t servo_no);
 void Servo_En(uint8_t chan);
 void Servo_Dis(uint8_t chan);

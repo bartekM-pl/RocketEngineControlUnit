@@ -25,7 +25,7 @@ struct {
 
 sm_mode_t SM_getMode(){
 	//return SM_states_d.mode;
-	return Analog_getPin()?SM_MODE_SAFE:SM_MODE_READY;
+	return Analog_getPin()?SM_MODE_SAFE:SM_MODE_READY;	//TODO coś z tym zrobić
 }
 
 uint8_t SM_getArmState(){

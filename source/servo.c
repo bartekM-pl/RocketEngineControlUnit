@@ -164,6 +164,7 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 				if(pulse_ms != servo3_pulse){
 					pos_update = 1;
 					servo3_counter = 0;
+					servo3_lastDir = (pulse_ms > servo3_pulse)?(-1.0f):(1.0f);
 					servo3_pulse = pulse_ms;
 					servo3_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo3_close)
 									   / (Servo_cfg_d.Servo3_open - Servo_cfg_d.Servo3_close);
@@ -189,6 +190,19 @@ void Servo_MOV_open(){
 void Servo_MOV_close(){
 	Servo_setPulse(1, Servo_cfg_d.Servo1_close);
 	Servo_setPulse(2, Servo_cfg_d.Servo2_close);
+}
+
+void Servo_MOV_set(uint8_t state){
+	if(state){
+		if(IGN_getIGN2_cnt() < 50)		//65->1000ms, 55->???ms, don't know why but 65*10ms gives 1000ms...
+			return;
+		Servo_setPulse(1, Servo_cfg_d.Servo1_open);
+		Servo_setPulse(2, Servo_cfg_d.Servo2_open);
+	}
+	else {
+		Servo_setPulse(1, Servo_cfg_d.Servo1_close);
+		Servo_setPulse(2, Servo_cfg_d.Servo2_close);
+	}
 }
 
 float Servo_getPercentage(uint8_t servo_no){
