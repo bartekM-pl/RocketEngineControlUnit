@@ -7,24 +7,24 @@
 
 #ifndef STATEMACHINE_H_
 #define STATEMACHINE_H_
+#include <stdbool.h>
 
 typedef enum{
 	SM_MODE_SAFE,
 	SM_MODE_READY
 }sm_mode_t;
 
+void SM_setState(bool state_abort, bool state_arm, bool state_trigger);
+void SM_srv(uint32_t timestamp_ms);
+
 uint8_t SM_getMode();
 uint8_t SM_getArmState();
-uint8_t SM_getIgnState();
-uint8_t SM_getMovState();
 uint8_t SM_getAbortState();
-uint8_t SM_getLogState();
+uint8_t SM_getTriggerState();
 
 void SM_setMode(sm_mode_t val);
 void SM_setArmState(uint8_t val);
-void SM_setIgnState(uint8_t val);
-void SM_setMovState(uint8_t val);
 void SM_setAbortState(uint8_t val);
-void SM_setLogState(uint8_t val);
+void SM_setTriggerState(uint8_t val);
 
 #endif /* STATEMACHINE_H_ */

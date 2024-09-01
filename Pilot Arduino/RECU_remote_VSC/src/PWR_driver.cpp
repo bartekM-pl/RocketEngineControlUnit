@@ -1,7 +1,7 @@
 #include <Arduino.h>
 
 #include "esp_log.h"
-#include "utils.h"
+#include "OLED_driver.h"
 #include "driver/rtc_io.h"
 #include "PWR_driver.h"
 
@@ -36,6 +36,7 @@ void PWR_srv(){
     }
 
     if(cnt_shutdown >= 20){
+        OLED_powerOffScreen();
         Serial.println("Reboot!");
         ESP.restart();
     }

@@ -1,10 +1,10 @@
 #include <Arduino.h>
 
 #include "esp_log.h"
-#include "utils.h"
 #include "SW_driver.h"
 
 #define SW_DET_CNT 1
+#define SW_DET_CNT_MAX 20
 
 static int sw_pin_ign = -1;
 static int sw_pin_arm = -1;
@@ -40,9 +40,12 @@ void SW_srv(){
     }
 
     // Debouncing
-    (!digitalRead(sw_pin_ign))?((sw_cnt_ign < SW_DET_CNT)?(sw_cnt_ign++):(sw_cnt_ign)):(sw_cnt_ign = 0);
-    (!digitalRead(sw_pin_arm))?((sw_cnt_arm < SW_DET_CNT)?(sw_cnt_arm++):(sw_cnt_arm)):(sw_cnt_arm = 0);
-    (!digitalRead(sw_pin_fun))?((sw_cnt_fun < SW_DET_CNT)?(sw_cnt_fun++):(sw_cnt_fun)):(sw_cnt_fun = 0);
+    bool sw_ign_state = !digitalRead(sw_pin_ign);
+    bool sw_arm_state = !digitalRead(sw_pin_arm);
+    bool sw_fun_state = !digitalRead(sw_pin_fun);
+    (sw_ign_state)?((sw_cnt_ign < SW_DET_CNT_MAX)?(sw_cnt_ign++):(sw_cnt_ign)):(sw_cnt_ign = 0);
+    (sw_arm_state)?((sw_cnt_arm < SW_DET_CNT_MAX)?(sw_cnt_arm++):(sw_cnt_arm)):(sw_cnt_arm = 0);
+    (sw_fun_state)?((sw_cnt_fun < SW_DET_CNT_MAX)?(sw_cnt_fun++):(sw_cnt_fun)):(0);
 
 
     // Pressed handler
@@ -53,30 +56,38 @@ void SW_srv(){
     }
 
     if((sw_pressed_ign == SW_PRESSED_USED)
-        && (sw_cnt_ign == 0)){
+        && (!sw_ign_state)){
             sw_pressed_ign = SW_IDLE;
+            sw_cnt_ign = 0;
     }
 
     // ARM switch
     if((sw_pressed_arm == SW_IDLE)
-        && (sw_cnt_arm >= SW_DET_CNT)){
+        && (sw_cnt_arm >= SW_DET_CNT_MAX)){
             sw_pressed_arm = SW_PRESSED;
     }
 
     if((sw_pressed_arm == SW_PRESSED_USED)
-        && (sw_cnt_arm == 0)){
+        && (!sw_arm_state == 0)){
             sw_pressed_arm = SW_IDLE;
+            sw_cnt_arm = 0;
     }
 
-    // FUN switch
-    if((sw_pressed_fun == SW_IDLE)
-        && (sw_cnt_fun >= SW_DET_CNT)){
+    // FUN switch - handle short and long press
+    if(sw_pressed_fun == SW_IDLE){
+        if(!sw_fun_state && (sw_cnt_fun >= SW_DET_CNT)){
             sw_pressed_fun = SW_PRESSED;
+        }
+
+        if(sw_cnt_fun >= SW_DET_CNT_MAX){
+            sw_pressed_fun = SW_LONG_PRESSED;
+        }      
     }
 
     if((sw_pressed_fun == SW_PRESSED_USED)
-        && (sw_cnt_fun == 0)){
+        && (!sw_fun_state)){
             sw_pressed_fun = SW_IDLE;
+            sw_cnt_fun = 0;
     }
 
     //Serial.printf("%i, %i, %i\n", sw_cnt_ign, sw_cnt_arm, sw_cnt_fun);
@@ -86,6 +97,7 @@ bool SW_getIGN(){
     // Switch pressed and not handled
     if(sw_pressed_ign == SW_PRESSED){
         sw_pressed_ign = SW_PRESSED_USED;
+        Serial.println("IGN event");
         return true;
     }
 
@@ -96,16 +108,29 @@ bool SW_getARM(){
     // Switch pressed and not handled
     if(sw_pressed_arm == SW_PRESSED){
         sw_pressed_arm = SW_PRESSED_USED;
+        Serial.println("ARM event");
         return true;
     }
 
     return false;
 }
 
-bool SW_getFUN(){
+bool SW_getFUN_short(){
     // Switch pressed and not handled
     if(sw_pressed_fun == SW_PRESSED){
         sw_pressed_fun = SW_PRESSED_USED;
+        Serial.println("FUN short event");
+        return true;
+    }
+
+    return false;
+}
+
+bool SW_getFUN_long(){
+    // Switch pressed and not handled
+    if(sw_pressed_fun == SW_LONG_PRESSED){
+        sw_pressed_fun = SW_PRESSED_USED;
+        Serial.println("FUN long event");
         return true;
     }
 

@@ -8,8 +8,6 @@
 #ifndef KPLORA_PACKETS_DEF_H_
 #define KPLORA_PACKETS_DEF_H_
 
-#define KPLORA_SENDER_ID 123
-
 // MSG types definition
 typedef enum{
 	PACKET_HEARTBEAT	= 0x00,
@@ -100,10 +98,10 @@ typedef struct __attribute__((__packed__)){
 
 // RECU command structure
 typedef struct  __attribute__((__packed__)){
-	int8_t  RSSI_uplink;
+	//uint16_t ex_sender_id;
+	//uint16_t ex_dest_id;
 	uint8_t seed;
 
-	uint8_t state_mode		:1;
 	uint8_t state_arm     	:1;
 	uint8_t state_trigger	:1;
 	uint8_t state_abort   	:1;
@@ -121,7 +119,8 @@ typedef struct  __attribute__((__packed__)){
 
 // RECU config structure
 typedef struct __attribute__((__packed__)){
-	int8_t  RSSI_uplink;
+	//uint16_t ex_sender_id;
+	//uint16_t ex_dest_id;
 	uint8_t seed;
 
 	uint16_t time_to_start_1s;
@@ -138,14 +137,20 @@ typedef struct __attribute__((__packed__)){
 
 // RECU telemetry structure
 typedef struct __attribute__((__packed__)){
-	int8_t  RSSI_downlink;
+	//uint16_t ex_sender_id;
+	//uint16_t ex_dest_id;
 	uint8_t seed;
+
 	uint16_t Vbat_1000;
 
-	uint8_t state_mode		:1;
 	uint8_t state_arm     	:1;
 	uint8_t state_trigger	:1;
 	uint8_t state_abort   	:1;
+
+	uint8_t state_mode		:1;
+	uint8_t state_ign1		:1;
+	uint8_t state_ign2		:1;
+	uint8_t state_mov		:1;
 	uint8_t               	:0;
 
 	uint8_t ign1_state  	:1;
@@ -156,9 +161,9 @@ typedef struct __attribute__((__packed__)){
 	uint8_t servo23_pwr 	:1;
 	uint8_t             	:0;
 
-	int16_t servo1;
-	int16_t servo2;
-	int16_t servo3;
+	uint8_t servo1;
+	uint8_t servo2;
+	uint8_t servo3;
 
 	uint16_t CRC16;
 } kppacket_recu_tm_t;

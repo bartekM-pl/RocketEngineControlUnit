@@ -1,7 +1,6 @@
 #include <Arduino.h>
 
 #include "esp_log.h"
-#include "utils.h"
 #include "LED_driver.h"
 
 

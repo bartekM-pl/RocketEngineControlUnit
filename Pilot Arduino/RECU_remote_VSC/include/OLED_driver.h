@@ -1,9 +1,14 @@
 #pragma once
 
 bool OLED_init();
-void OLED_refresh();
-void OLED_clear();
-void OLED_drawString(uint16_t x, uint16_t y, const String &text);
+void OLED_srv();
+void OLED_powerOffScreen();
+void OLED_setRadioStatus(float rssi, int last_packet_time, float packets_rate);
+void OLED_setBatteryStatus(float own_voltage, float recu_voltage);
+void OLED_setSeqState(String state);
+void OLED_setTargetIdStatus(uint32_t id);
+void OLED_setIgnStatus(bool ign_cont);
+
 
 const unsigned char splash [] = {
 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 

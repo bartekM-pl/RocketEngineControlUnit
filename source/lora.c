@@ -5,7 +5,6 @@
  *      Author: bartek
  */
 
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "MKL27Z4.h"
@@ -13,11 +12,8 @@
 #include "lora/sx126x.h"
 #include "lora/sx126x_hal.h"
 #include "utils.h"
-//#include "LPS25HB.h"
-//#include "gps.h"
-#include "TeleMetry.h"
-#include "TeleCommand.h"
 #include "kplora_packets_def.h"
+#include "kplora.h"
 #include "lora.h"
 
 #define LORA_TX_POWER 10
@@ -66,7 +62,7 @@ void LORA_setupLoRaTX(uint32_t frequency, int32_t offset, uint8_t modParam1,
 	sx126x_pkt_params_lora_d.header_type 			= SX126X_LORA_PKT_EXPLICIT;
 	sx126x_pkt_params_lora_d.invert_iq_is_on 		= false;
 	sx126x_pkt_params_lora_d.pld_len_in_bytes 		= 255;
-	sx126x_pkt_params_lora_d.preamble_len_in_symb 	= 8;
+	sx126x_pkt_params_lora_d.preamble_len_in_symb 	= 10;
 	sx126x_set_lora_pkt_params(0, &sx126x_pkt_params_lora_d);
 
 	sx126x_set_dio_irq_params(0, SX126X_IRQ_ALL, (SX126X_IRQ_TX_DONE + SX126X_IRQ_TIMEOUT+ SX126X_IRQ_RX_DONE),
@@ -83,7 +79,7 @@ void LORA_Init(){
 
 	printf("SX1262 init...   ");
 	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	LORA_setupLoRaTX(868020000UL, 0, SX126X_LORA_SF8, SX126X_LORA_BW_250, SX126X_LORA_CR_4_5,
+	LORA_setupLoRaTX(868020000UL, 0, SX126X_LORA_SF5, SX126X_LORA_BW_250, SX126X_LORA_CR_4_5,
 			0x02, 0x02);
 	printf("SX1262 ready\n");
 
@@ -122,7 +118,7 @@ bool LORA_sendPacketLoRa(uint8_t *txbuffer, uint8_t size, uint32_t txtimeout, in
 	sx126x_pkt_params_lora_d.header_type 			= SX126X_LORA_PKT_EXPLICIT;
 	sx126x_pkt_params_lora_d.invert_iq_is_on 		= false;
 	sx126x_pkt_params_lora_d.pld_len_in_bytes 		= size;
-	sx126x_pkt_params_lora_d.preamble_len_in_symb 	= 8;
+	sx126x_pkt_params_lora_d.preamble_len_in_symb 	= 10;
 	sx126x_set_lora_pkt_params(0, &sx126x_pkt_params_lora_d);
 
 	sx126x_set_tx_params(0, txpower, SX126X_RAMP_10_US);
@@ -143,7 +139,7 @@ bool LORA_sendPacketLoRa(uint8_t *txbuffer, uint8_t size, uint32_t txtimeout, in
 
 //------------------- Receiver -----------------------------------------
 static RF_stateMachine_t RF_stateMachine_d = RF_IDLE;
-uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
+uint8_t LORA_receive(uint32_t timestamp_ms){
 	uint16_t irq_status = 0;
 	uint8_t buffer[128];
 	sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
@@ -155,7 +151,7 @@ uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
 
 		case RF_START_RX:
 			sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-			sx126x_set_rx(0, 800);
+			sx126x_set_rx(0, 2000);
 			RF_stateMachine_d = RF_RX_IN_PROGRESS;
 			break;
 
@@ -174,13 +170,13 @@ uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
 		case RF_RX_DONE:
 			sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
 			sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
-			kplora_packet_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes, 0.0f);	//TODO dodać RSSI
+			kplora_packet_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes, 0.0f);
 			RF_stateMachine_d = RF_TX_START;
 			break;
 
 		case RF_TX_START:
-			KPLORA_pack_PACKET_RECU_TM(buffer);	//jakoś to oagrnąć lepiej/ładniej
-			LORA_sendPacketLoRa(buffer, sizeof(kppacket_header_t) + sizeof(kppacket_recu_tm_t), 1000, LORA_TX_POWER);
+			kppacket_t packet = kplora_pack_PACKET_RECU_TM(timestamp_ms, LORA_getRand(), true);
+			LORA_sendPacketLoRa((uint8_t*)&(packet.header), packet.packet_len, 1000, LORA_TX_POWER);
 			RF_stateMachine_d = RF_IDLE;
 			break;
 
@@ -195,4 +191,11 @@ uint8_t LORA_receive(){	//uint8_t * data, uint8_t length
 	}
 
 	return 1;
+}
+
+uint8_t LORA_getRand(){
+	uint32_t rand_num = 0;
+	sx126x_get_random_numbers(0, &rand_num, 1);
+
+	return (uint8_t)(rand_num & 0xFF);
 }

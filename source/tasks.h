@@ -15,7 +15,7 @@
 
 void Task_Analog();
 void Task_IGN();
-void Task_RF_simple();
+void Task_RF_simple(uint32_t timestamp_ms);
 void Task_Servo();
 
 #endif /* TASKS_H_ */

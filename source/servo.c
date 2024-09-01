@@ -53,8 +53,6 @@ void Servo_init(){
 	servo1_pulse = Servo_cfg_d.Servo1_close;
 	servo2_pulse = Servo_cfg_d.Servo2_close;
 	servo3_pulse = Servo_cfg_d.Servo3_close;
-
-	//Servo_MOV_close();
 }
 
 void Servo_srv(){
@@ -63,12 +61,6 @@ void Servo_srv(){
 
 		if(servo1_counter < 300){
 			servo1_counter++;
-//			} else if(servo1_counter == 300){
-//				servo1_counter++;
-//				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
-//													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
-//			} else if(servo1_counter < 400){
-//				servo1_counter++;
 		} else if(servo1_counter == 300){
 			servo1_counter++;
 			Servo_Dis(1);
@@ -77,12 +69,6 @@ void Servo_srv(){
 
 		if(servo2_counter < 300){
 			servo2_counter++;
-//			} else if(servo2_counter == 300){
-//				servo2_counter++;
-//				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
-//													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
-//			} else if(servo2_counter < 400){
-//				servo2_counter++;
 		} else if(servo2_counter == 300){
 			servo2_counter++;
 			Servo_Dis(2);
@@ -90,7 +76,7 @@ void Servo_srv(){
 	}
 }
 
-void Servo_setCfg(uint8_t servo_no, float open, float close){		//<<--------- dodać zapis konfiguracji do FLASH/EEPROM
+void Servo_setCfg(uint8_t servo_no, float open, float close){		// TODO dodać zapis konfiguracji do FLASH/EEPROM
 	switch(servo_no){
 		case 1:
 			Servo_cfg_d.Servo1_open  = open;
@@ -183,6 +169,7 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 void Servo_MOV_open(){
 	if(IGN_getIGN2_cnt() < 50)		//65->1000ms, 55->???ms, don't know why but 65*10ms gives 1000ms...
 		return;
+
 	Servo_setPulse(1, Servo_cfg_d.Servo1_open);
 	Servo_setPulse(2, Servo_cfg_d.Servo2_open);
 }
@@ -194,8 +181,6 @@ void Servo_MOV_close(){
 
 void Servo_MOV_set(uint8_t state){
 	if(state){
-		if(IGN_getIGN2_cnt() < 50)		//65->1000ms, 55->???ms, don't know why but 65*10ms gives 1000ms...
-			return;
 		Servo_setPulse(1, Servo_cfg_d.Servo1_open);
 		Servo_setPulse(2, Servo_cfg_d.Servo2_open);
 	}
