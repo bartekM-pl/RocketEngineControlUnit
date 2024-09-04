@@ -1,12 +1,15 @@
 #include <Arduino.h>
-
+#include "BOARD.h"
 #include "esp_log.h"
 #include "OLED_driver.h"
 #include "driver/rtc_io.h"
+#include "LORA_driver.h"
 #include "PWR_driver.h"
 
 static int pwr_sw_pin = -1;
 static int cnt_shutdown = 0;
+
+void PWR_sleep(int pin);
 
 void PWR_init(int pin){
     pwr_sw_pin = pin;
@@ -37,8 +40,7 @@ void PWR_srv(){
 
     if(cnt_shutdown >= 20){
         OLED_powerOffScreen();
-        Serial.println("Reboot!");
-        ESP.restart();
+        PWR_sleep(SWITCH_PWR_PIN);
     }
 }
 
@@ -48,6 +50,10 @@ bool PWR_getState(){
 
 void PWR_sleep(int pin){
     gpio_num_t rtc_pin = (gpio_num_t)pin;
+
+    pinMode(VEXT_EN_PIN, INPUT);
+    pinMode(VBAT_MEAS_EN, INPUT);
+    LORA_SLEEP();
 
     // Init RTC GPIO - digital input with pullup
     rtc_gpio_deinit(rtc_pin);
@@ -59,10 +65,16 @@ void PWR_sleep(int pin){
     ESP_ERROR_CHECK(rtc_gpio_pulldown_dis(rtc_pin));
 
     // Disconnect GPIO8 - LORA CS with external pullup
-    ESP_ERROR_CHECK(rtc_gpio_isolate(GPIO_NUM_8));
-    
+    //ESP_ERROR_CHECK(rtc_gpio_isolate(GPIO_NUM_8));
     
     Serial.println("Going to sleep now");
-    // Enter deep sleep
-    esp_deep_sleep_start();
+    // Enter light sleep
+    esp_light_sleep_start();
+    Serial.println("Exit sleep");
+
+    pinMode(VEXT_EN_PIN, OUTPUT);
+    pinMode(VBAT_MEAS_EN, OUTPUT);
+    delay(1000);
+    LORA_exitSleep();
+    OLED_init();
 }

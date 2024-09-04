@@ -14,11 +14,25 @@
 #include "igniter.h"
 #include "servo.h"
 
+#if !defined SERVO_SUPPORT
+void Servo_init() {}
+void Servo_srv() {}
+void Servo_setCfg(uint8_t servo_no, float open, float close) {}
+void Servo_MOV_open() {}
+void Servo_MOV_close() {}
+void Servo_MOV_set(uint8_t state) {}
+float Servo_getPercentage(uint8_t servo_no) {return 0;}
+#endif
+
+#ifdef SERVO_SUPPORT
 #define PWR1_EN_PORT GPIOA
 #define PWR1_EN_PIN  4
 #define PWR2_EN_PORT GPIOB
 #define PWR2_EN_PIN  1
 
+void Servo_setPulse(uint8_t chan, float pulse_ms);
+void Servo_En(uint8_t chan);
+void Servo_Dis(uint8_t chan);
 void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
                             tpm_chnl_t chnlNumber,
                             tpm_pwm_mode_t currentPwmMode,
@@ -217,3 +231,4 @@ void Servo_Dis(uint8_t chan){
 		else
 			GPIO_PinWrite(PWR2_EN_PORT, PWR2_EN_PIN, 0);
 }
+#endif

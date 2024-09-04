@@ -131,11 +131,7 @@ int main(void) {
 
     DEBUG_PRINTF("Hello World\n");
 
-    IGN_set(1, 1);
-    IGN_set(1, 0);
-    IGN_set(2, 1);
-    IGN_set(2, 0);
-    LED_Pulse(1, 500);
+    LED_Pulse(2, 500);
 
 //    boot_loader_start();
 

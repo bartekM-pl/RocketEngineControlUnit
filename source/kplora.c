@@ -16,7 +16,7 @@
 #include "crc.h"
 #include "kplora.h"
 
-void kplora_parser_PACKET_RECU_TC		(float RSSI, uint8_t * buf);
+uint8_t kplora_parser_PACKET_RECU_TC		(float RSSI, uint8_t * buf);
 void kplora_parser_PACKET_RECU_TM		(float RSSI, uint8_t * buf);
 void kplora_parser_PACKET_RECU_CFG		(float RSSI, uint8_t * buf);
 
@@ -25,7 +25,7 @@ WEAK void kplora_parser_PACKET_LEGACY_FULL	(float RSSI, uint8_t * buf);
 WEAK void kplora_parser_PACKET_TRACKER		(float RSSI, uint8_t * buf);
 WEAK void kplora_parser_PACKET_SENSORS		(float RSSI, uint8_t * buf);
 WEAK void kplora_parser_PACKET_ADCS			(float RSSI, uint8_t * buf);
-WEAK void kplora_parser_PACKET_RECU_TC		(float RSSI, uint8_t * buf);
+WEAK uint8_t kplora_parser_PACKET_RECU_TC		(float RSSI, uint8_t * buf);
 WEAK void kplora_parser_PACKET_RECU_TM		(float RSSI, uint8_t * buf);
 WEAK void kplora_parser_PACKET_RECU_CFG		(float RSSI, uint8_t * buf);
 
@@ -41,11 +41,12 @@ void kplora_setOwnId(uint32_t id){
 	Encryption_init(enc_key);
 }
 
-void kplora_packet_parser(uint8_t * buf, uint8_t len, float RSSI){
+uint8_t kplora_packet_parser(uint8_t * buf, uint8_t len, float RSSI){
+	uint8_t ret = 0;
 	kppacket_header_t * pHeader   = (kppacket_header_t*)buf;
 
 	if(pHeader->dest_id != own_short_id){
-		return;
+		return 0;
 	}
 
 	//Telemetry frame - full state
@@ -66,7 +67,7 @@ void kplora_packet_parser(uint8_t * buf, uint8_t len, float RSSI){
 
 	// RECU TeleCommand
 	if((pHeader->packet_id.msg_type) == PACKET_RECU_TC)
-		kplora_parser_PACKET_RECU_TC(RSSI, buf);
+		ret = kplora_parser_PACKET_RECU_TC(RSSI, buf);
 
 	// RECU TeleCommand
 	if((pHeader->packet_id.msg_type) == PACKET_RECU_TM)
@@ -75,12 +76,14 @@ void kplora_packet_parser(uint8_t * buf, uint8_t len, float RSSI){
 	// RECU Config
 	else if((pHeader->packet_id.msg_type) == PACKET_RECU_CFG)
 		kplora_parser_PACKET_RECU_CFG(RSSI, buf);
+
+	return ret;
 }
 
-void kplora_parser_PACKET_RECU_TC(float RSSI, uint8_t * buf){
+uint8_t kplora_parser_PACKET_RECU_TC(float RSSI, uint8_t * buf){
 	//Jeśli jest zawleczka
 	if(SM_getMode() == SM_MODE_SAFE){
-		return;
+		return 0;
 	}
 
 	kppacket_header_t  * pHeader __attribute__((unused));
@@ -99,9 +102,11 @@ void kplora_parser_PACKET_RECU_TC(float RSSI, uint8_t * buf){
 
 	// Reject packets with invalid CRC
 	if(pPayload->CRC16 != calc_crc16)
-		return;
+		return 0;
 
 	SM_setState(pPayload->state_abort, pPayload->state_arm, pPayload->state_trigger);
+
+	return 1;
 }
 
 void kplora_parser_PACKET_RECU_CFG(float RSSI, uint8_t * buf){

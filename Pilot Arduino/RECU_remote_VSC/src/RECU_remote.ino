@@ -15,17 +15,11 @@ void setup() {
   // Initial delay to deal with PWR switch bounce
   delay(3000);
 
-  Serial.begin();
+    //Serial.begin();
+  Serial.begin(115200);
 
   // Init PWR driver
   PWR_init(SWITCH_PWR_PIN);
-
-  // PWR Switch not pressed -> go to sleep
-  if(!PWR_getState()){
-    pinMode(VEXT_EN_PIN, INPUT);
-    pinMode(VBAT_MEAS_EN, INPUT);
-    PWR_sleep(SWITCH_PWR_PIN);
-  }
 
   LED_init(LED_GREEN_PIN, LED_BLUE_PIN, LED_BOARD_PIN);
   VBAT_init(VBAT_PIN, VBAT_MEAS_EN);
@@ -40,10 +34,21 @@ void setup() {
 
   Serial.println("Lora init start");
 
-  LORA_setTargetID(0xB15ECDE0);
-  LORA_init(RADIO_CS_PIN, RADIO_DI1_PIN, RADIO_RST_PIN, RADIO_BUSY_PIN);
-  Serial.println("Lora init done");
+  //LORA_setTargetID(0xB15ECDE0); // Spare board
+  LORA_setTargetID(0xf0d74c22);
+  //LORA_setTargetID(0x66ee4c94);
+
+
+  esp_reset_reason_t reason = esp_reset_reason();
+  Serial.print("Reset Reason was: "); Serial.println(esp_reset_reason());
+  Serial.print("Reset Reason2 was: "); Serial.println(reason);
+  if(reason == 8){
+    Serial.println("meh");
+  } 
   
+
+  LORA_init(RADIO_CS_PIN, RADIO_DI1_PIN, RADIO_RST_PIN, RADIO_BUSY_PIN);
+
   SEQ_init();
   Serial.println("SEQ init done");
   delay(1000);

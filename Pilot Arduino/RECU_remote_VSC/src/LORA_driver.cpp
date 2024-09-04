@@ -28,13 +28,37 @@ static bool state_recu_ign2_cont = false;
 static bool state_recu_MOV_open = false;
 static int last_packet_time_ms = 0;
 
+void LORA_RST(){
+  // Force reset before init
+  pinMode(RADIO_RST_PIN, OUTPUT);
+  digitalWrite(RADIO_RST_PIN, LOW);
+  delay(1);
+  digitalWrite(RADIO_RST_PIN, HIGH);
+  delay(100);
+  pinMode(RADIO_RST_PIN, INPUT);
+  Serial.println(F("LORA Reset done"));
+}
+
+void LORA_SLEEP(){
+  radio.sleep();
+  Serial.println(F("LORA Sleep mode"));
+}
+
+void LORA_exitSleep(){
+  pinMode(RADIO_CS_PIN, OUTPUT);
+  digitalWrite(RADIO_CS_PIN, LOW);
+  delay(1);
+  digitalWrite(RADIO_CS_PIN, HIGH);
+  delay(10);
+  Serial.println(F("LORA Exit Sleep"));
+}
+
 void LORA_init(uint8_t cs_pin, uint8_t dio1_pin, uint8_t rst_pin, uint8_t busy_pin){
   // Init Lora SPI pins
-  Serial.print(F("SPI Initializing ... "));
+  Serial.println(F("SPI Initializing ... "));
   hspi->begin(SCK, MISO, MOSI, SS);
 
   // Init new RadioLib object
-  //radio = new Module(RADIO_CS_PIN, RADIO_DI1_PIN, RADIO_RST_PIN, RADIO_BUSY_PIN, *hspi);
   DIO1_PIN = RADIO_DI1_PIN;
 
   // initialize SX1262 with default settings

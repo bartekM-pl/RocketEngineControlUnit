@@ -21,7 +21,6 @@ typedef struct{
 void Servo_init();
 void Servo_srv();
 void Servo_setCfg(uint8_t servo_no, float open, float close);
-void Servo_setPulse(uint8_t chan, float pulse_ms);
 void Servo_MOV_open();
 void Servo_MOV_close();
 void Servo_MOV_set(uint8_t state);

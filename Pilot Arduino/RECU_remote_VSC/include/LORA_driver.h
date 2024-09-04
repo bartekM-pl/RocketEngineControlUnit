@@ -10,6 +10,9 @@ typedef enum{
   RF_TX_IN_PROGRESS
 } RF_stateMachine_t;
 
+void LORA_RST();
+void LORA_SLEEP();
+void LORA_exitSleep();
 void LORA_init(uint8_t cs_pin, uint8_t dio1_pin, uint8_t rst_pin, uint8_t busy_pin);
 void LORA_setTargetID(uint32_t val);
 uint32_t LORA_getTargetID();

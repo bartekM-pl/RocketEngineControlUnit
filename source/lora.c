@@ -12,6 +12,7 @@
 #include "lora/sx126x.h"
 #include "lora/sx126x_hal.h"
 #include "utils.h"
+#include "led.h"
 #include "kplora_packets_def.h"
 #include "kplora.h"
 #include "lora.h"
@@ -170,7 +171,8 @@ uint8_t LORA_receive(uint32_t timestamp_ms){
 		case RF_RX_DONE:
 			sx126x_get_rx_buffer_status(0, &sx126x_rx_buffer_status_d);
 			sx126x_read_buffer(0, sx126x_rx_buffer_status_d.buffer_start_pointer, buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes);
-			kplora_packet_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes, 0.0f);
+			if(kplora_packet_parser(buffer, sx126x_rx_buffer_status_d.pld_len_in_bytes, 0.0f))
+				LED_Pulse(1, 500);
 			RF_stateMachine_d = RF_TX_START;
 			break;
 
