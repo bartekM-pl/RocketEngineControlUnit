@@ -10,6 +10,11 @@ void SEQ_init(){
     seq_armed = false;
 }
 
+void SEQ_reset(){
+    seq_armed = false;
+    seq_launch = false;
+}
+
 void SEQ_srv(bool sw_arm, bool sw_ign){
     // ARM pressed
     if(sw_arm){

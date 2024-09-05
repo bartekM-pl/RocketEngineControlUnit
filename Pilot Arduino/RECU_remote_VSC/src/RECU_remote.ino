@@ -13,10 +13,10 @@
 
 void setup() {
   // Initial delay to deal with PWR switch bounce
-  delay(3000);
+  delay(1000);
 
     //Serial.begin();
-  Serial.begin(115200);
+  Serial.begin();
 
   // Init PWR driver
   PWR_init(SWITCH_PWR_PIN);
@@ -57,7 +57,7 @@ void setup() {
 }
 
 void loop() {
-  PWR_srv();
+  //PWR_srv();
   LED_srv();
   SW_srv();
   SEQ_srv(SW_getARM(), SW_getIGN());
@@ -74,6 +74,18 @@ void loop() {
   OLED_srv();
   
   SW_getFUN_short();
-  SW_getFUN_long();
+  if(SW_getFUN_long()){
+    if(LORA_getTargetID() == 0x66ee4c94){
+      SEQ_reset();
+      LORA_setTargetID(0xf0d74c22);
+    }
+
+    else{
+      SEQ_reset();
+      LORA_setTargetID(0x66ee4c94);
+    }
+  }
+
+
 
 }
