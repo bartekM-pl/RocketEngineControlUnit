@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include "MKL27Z4.h"
 #include "fsl_gpio.h"
+#include "BOARD.h"
 #include "analog.h"
 #include "utils.h"
 #include "igniter.h"
@@ -36,7 +37,6 @@ void IGN_srv(){
 				IGN1_counter++;
 			else{
 				IGN_set(1, 0);
-				IGN1_counter = 3;
 			}
 		}
 		if((IGN1_counter > 2) && (IGN1_counter < 1000)){
@@ -48,7 +48,6 @@ void IGN_srv(){
 				IGN2_counter++;
 			else{
 				IGN_set(2, 0);
-				IGN2_counter = 3;
 			}
 		}
 		if((IGN2_counter > 2) && (IGN2_counter < 1000)){
@@ -90,7 +89,7 @@ void IGN_set(uint8_t ign_no, uint8_t state){
 			GPIO_PinWrite(IGN1_PORT, IGN1_PIN, 1);
 		} else if(state == 0){
 			GPIO_PinWrite(IGN1_PORT, IGN1_PIN, 0);
-			IGN2_counter = 0;
+			IGN1_counter = 0;
 		}
 	}
 

@@ -152,7 +152,7 @@ static kppacket_t TC_generateFrame(bool encryption, uint8_t arm, uint8_t trigger
   return packet;
 }
 
-void LORA_setSwitchState(bool sw_arm, bool sw_ign, bool abort){
+void LORA_setSwitchState(bool sw_arm, bool sw_ign, bool mov, bool abort){
     SW_ARM_state = sw_arm;
     SW_IGN_state = sw_ign;
     SW_ABORT_state = abort;

@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "MKL27Z4.h"
+#include "BOARD.h"
 #include "servo.h"
 #include "igniter.h"
 #include "analog.h"
@@ -20,6 +21,8 @@ struct {
 	uint8_t trigger_state 	: 1;
 	uint8_t abort_state 	: 1;
 } SM_states_d;
+
+static sm_state_t sm_state = STATE_IDLE;
 
 static uint32_t ign_delay = 0;
 static uint32_t mov_open_delay = 1000;
@@ -34,7 +37,9 @@ void SM_setState(bool state_abort, bool state_arm, bool state_trigger){
 		IGN_set(2, 0);
 		return;
 	}
-	// Do NOT add SM_setAbortState(0) !!! This is intentional!
+
+	// Disable abort state to allow tank dump
+	SM_setAbortState(0);
 
 	// No ABORT - proceed further
 	SM_setArmState(state_arm);
@@ -43,7 +48,6 @@ void SM_setState(bool state_abort, bool state_arm, bool state_trigger){
 
 void SM_srv(uint32_t timestamp_ms){
 	static uint32_t seq_start_ms = 0;
-	static bool seq_in_progress = false;
 
 	// Handle Abort state
 	if(SM_states_d.abort_state){
@@ -53,51 +57,63 @@ void SM_srv(uint32_t timestamp_ms){
 		return;
 	}
 
-	// If syste not Armed - update start time and skip
-	if(!SM_states_d.arm_state){
-		seq_start_ms = timestamp_ms;
-		if(seq_in_progress == true){
-			seq_in_progress = false;
-			Servo_MOV_close();	// Close main valve
-			IGN_set(1, 0);		// Disable Igniter 1
-			IGN_set(2, 0);		// Disable Igniter 2
+	switch(sm_state){
+	case STATE_IDLE:
+		// If syste not Armed - update start time and skip
+		if(!SM_states_d.arm_state){
+			seq_start_ms = timestamp_ms;
+			return;
 		}
-		return;
-	}
 
-	// If sequence not triggered - update start time and skip
-	if(!SM_states_d.trigger_state){
+		// If sequence not triggered - update start time and skip
+		if(SM_states_d.trigger_state){
+			sm_state = STATE_IGN;
+			return;
+		}
+
 		seq_start_ms = timestamp_ms;
-		return;
-	}
+		break;
 
-	/* System Armed - execute state machine */
-	seq_in_progress = true;
+	case STATE_IGN_DELAY:
+		// Igniter delay handler
+		if((seq_start_ms + ign_delay) <= timestamp_ms){
+			sm_state = STATE_IGN;
+		}
+		break;
 
-	// Igniter delay handler
-	if((seq_start_ms + ign_delay) <= timestamp_ms){
+	case STATE_IGN:
 		IGN_set(1, 1);
 		IGN_set(2, 1);
-	}
-	else {
-		return;
-	}
+		sm_state = STATE_MOV_OPEN_DELAY;
+		break;
 
-	// MOV open delay handler
-	if((seq_start_ms + ign_delay + mov_open_delay) <= timestamp_ms){
+	case STATE_MOV_OPEN_DELAY:
+		if((seq_start_ms + ign_delay + mov_open_delay) <= timestamp_ms){
+			sm_state = STATE_MOV_OPEN;
+		}
+		break;
+
+	case STATE_MOV_OPEN:
 		Servo_MOV_open();
-	}
-	else {
-		return;
-	}
+		sm_state = STATE_MOV_CLOSE_DELAY;
+		break;
 
-	// MOV close delay handler
-	if((seq_start_ms + ign_delay + mov_open_delay + mov_close_delay) <= timestamp_ms){
+	case STATE_MOV_CLOSE_DELAY:
+		if((seq_start_ms + ign_delay + mov_open_delay + mov_close_delay) <= timestamp_ms){
+			sm_state = STATE_MOV_CLOSE;
+		}
+		break;
+
+	case STATE_MOV_CLOSE:
 		Servo_MOV_close();
-		seq_in_progress = false;
-	}
-	else {
-		return;
+		sm_state = STATE_END;
+		break;
+
+	case STATE_END:
+		if(!SM_states_d.arm_state){
+			sm_state = STATE_IDLE;
+		}
+		break;
 	}
 }
 

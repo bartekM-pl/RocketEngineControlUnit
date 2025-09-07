@@ -1,6 +1,6 @@
 #pragma once
 
-
+// Board pins definition
 #define RADIO_SCLK_PIN   9
 #define RADIO_MISO_PIN  11
 #define RADIO_MOSI_PIN  10
@@ -22,3 +22,5 @@
 #define LED_BLUE_PIN    33
 #define LED_BOARD_PIN   35
 
+// Device configuration
+#define CFG_ABORT_SUPPORT

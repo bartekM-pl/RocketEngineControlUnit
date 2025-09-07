@@ -35,7 +35,7 @@ void setup() {
   Serial.println("Lora init start");
 
   //LORA_setTargetID(0xB15ECDE0); // Spare board
-  LORA_setTargetID(0xf0d74c22);
+  LORA_setTargetID(0x1862b8db);
   //LORA_setTargetID(0x66ee4c94);
 
 
@@ -60,8 +60,8 @@ void loop() {
   //PWR_srv();
   LED_srv();
   SW_srv();
-  SEQ_srv(SW_getARM(), SW_getIGN());
-  LORA_setSwitchState(SEQ_getArmingState(), SEQ_getLaunchState(), 0);
+  SEQ_srv(SW_getARM(), SW_getIGN(), SW_getABORT());
+  LORA_setSwitchState(SEQ_getArmingState(), SEQ_getLaunchState(), 0, SEQ_getAbortState());
   LORA_srv(SEQ_getChange());
 
   LED_set(LED_GREEN, SEQ_getLaunchState());
@@ -73,19 +73,16 @@ void loop() {
   OLED_setSeqState(SEQ_getStateString());
   OLED_srv();
   
-  SW_getFUN_short();
-  if(SW_getFUN_long()){
-    if(LORA_getTargetID() == 0x66ee4c94){
-      SEQ_reset();
-      LORA_setTargetID(0xf0d74c22);
-    }
+  // SW_getFUN_short();
+  // if(SW_getFUN_long()){
+  //   if(LORA_getTargetID() == 0x66ee4c94){
+  //     SEQ_reset();
+  //     LORA_setTargetID(0x1862b8db);
+  //   }
 
-    else{
-      SEQ_reset();
-      LORA_setTargetID(0x66ee4c94);
-    }
-  }
-
-
-
+  //   else{
+  //     SEQ_reset();
+  //     LORA_setTargetID(0x66ee4c94);
+  //   }
+  // }
 }

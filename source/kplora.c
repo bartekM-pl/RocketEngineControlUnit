@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "MKL27Z4.h"
+#include "BOARD.h"
 #include "servo.h"
 #include "igniter.h"
 #include "StateMachine.h"

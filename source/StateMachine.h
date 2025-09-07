@@ -14,10 +14,21 @@ typedef enum{
 	SM_MODE_READY
 }sm_mode_t;
 
+typedef enum{
+	STATE_IDLE,
+	STATE_IGN_DELAY,
+	STATE_IGN,
+	STATE_MOV_OPEN_DELAY,
+	STATE_MOV_OPEN,
+	STATE_MOV_CLOSE_DELAY,
+	STATE_MOV_CLOSE,
+	STATE_END
+} sm_state_t;
+
 void SM_setState(bool state_abort, bool state_arm, bool state_trigger);
 void SM_srv(uint32_t timestamp_ms);
 
-uint8_t SM_getMode();
+sm_mode_t SM_getMode();
 uint8_t SM_getArmState();
 uint8_t SM_getAbortState();
 uint8_t SM_getTriggerState();

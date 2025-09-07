@@ -8,6 +8,13 @@
 #ifndef SERVO_H_
 #define SERVO_H_
 
+#ifdef SERVO_SUPPORT
+#define PWR1_EN_GPIO BOARD_INITPINS_PWR_EN_GPIO
+#define PWR1_EN_PIN  BOARD_INITPINS_PWR_EN_PIN
+#define PWR2_EN_GPIO BOARD_INITPINS_PWR2_EN_GPIO
+#define PWR2_EN_PIN  BOARD_INITPINS_PWR2_EN_PIN
+#endif
+
 typedef struct{
 	float Servo1_open;
 	float Servo1_close;

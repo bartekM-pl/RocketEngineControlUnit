@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include "MKL27Z4.h"
 #include "fsl_gpio.h"
+#include "BOARD.h"
 #include "led.h"
 
 static uint16_t LED1 = 0;

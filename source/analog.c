@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include "MKL27Z4.h"
 #include "peripherals.h"
+#include "BOARD.h"
 #include "analog.h"
 
 static float Vbat = 0.0f;

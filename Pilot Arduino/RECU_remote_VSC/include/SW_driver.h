@@ -14,3 +14,4 @@ bool SW_getIGN();
 bool SW_getARM();
 bool SW_getFUN_short();
 bool SW_getFUN_long();
+bool SW_getABORT();

@@ -6,6 +6,7 @@
  */
 
 #include "MKL27Z4.h"
+#include "BOARD.h"
 #include "servo.h"
 #include "lora.h"
 #include "igniter.h"

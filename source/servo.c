@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include "MKL27Z4.h"
 #include "fsl_gpio.h"
+#include "BOARD.h"
 #include "peripherals.h"
 #include "utils.h"
 #include "igniter.h"
@@ -25,10 +26,6 @@ float Servo_getPercentage(uint8_t servo_no) {return 0;}
 #endif
 
 #ifdef SERVO_SUPPORT
-#define PWR1_EN_PORT GPIOA
-#define PWR1_EN_PIN  4
-#define PWR2_EN_PORT GPIOB
-#define PWR2_EN_PIN  1
 
 void Servo_setPulse(uint8_t chan, float pulse_ms);
 void Servo_En(uint8_t chan);
@@ -181,9 +178,6 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 }
 
 void Servo_MOV_open(){
-	if(IGN_getIGN2_cnt() < 50)		//65->1000ms, 55->???ms, don't know why but 65*10ms gives 1000ms...
-		return;
-
 	Servo_setPulse(1, Servo_cfg_d.Servo1_open);
 	Servo_setPulse(2, Servo_cfg_d.Servo2_open);
 }
@@ -218,17 +212,17 @@ float Servo_getPercentage(uint8_t servo_no){
 
 void Servo_En(uint8_t chan){
 	if(chan == 1)
-		GPIO_PinWrite(PWR1_EN_PORT, PWR1_EN_PIN, 1);
+		GPIO_PinWrite(PWR1_EN_GPIO, PWR1_EN_PIN, 1);
 	else
-		GPIO_PinWrite(PWR2_EN_PORT, PWR2_EN_PIN, 1);
+		GPIO_PinWrite(PWR2_EN_GPIO, PWR2_EN_PIN, 1);
 }
 
 void Servo_Dis(uint8_t chan){
 		TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (chan+1)%3, kTPM_EdgeAlignedPwm, 0);
 
 		if(chan == 1)
-			GPIO_PinWrite(PWR1_EN_PORT, PWR1_EN_PIN, 0);
+			GPIO_PinWrite(PWR1_EN_GPIO, PWR1_EN_PIN, 0);
 		else
-			GPIO_PinWrite(PWR2_EN_PORT, PWR2_EN_PIN, 0);
+			GPIO_PinWrite(PWR2_EN_GPIO, PWR2_EN_PIN, 0);
 }
 #endif
