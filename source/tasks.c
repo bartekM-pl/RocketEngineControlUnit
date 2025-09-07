@@ -6,6 +6,7 @@
  */
 
 #include "MKL27Z4.h"
+#include "BOARD.h"
 #include "servo.h"
 #include "lora.h"
 #include "igniter.h"
@@ -43,11 +44,8 @@ void Task_IGN(){
 	IGN_srv();
 }
 
-void Task_RF_simple(){
-	//LORA_Send_Test_Packet();
-	//LORA_Send_Bin_Packet(system, time, lps, gnss);
-	//LORA_Send_BinMin_Packet(system, time, lps, gnss);
-	LORA_receive();
+void Task_RF_simple(uint32_t timestamp_ms){
+	LORA_receive(timestamp_ms);
 }
 
 void Task_Servo(){

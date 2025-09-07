@@ -91,23 +91,11 @@ instance:
         - enableInterruptOnConversionCompleted: 'false'
         - channelGroup: '0'
         - initializeChannel: 'true'
-      - 1:
-        - channelName: ''
-        - enableDifferentialConversion: 'false'
-        - channelNumber: 'SE.23'
-        - enableInterruptOnConversionCompleted: 'false'
-        - channelGroup: '0'
-        - initializeChannel: 'false'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
-adc16_channel_config_t ADC0_channelsConfig[2] = {
+adc16_channel_config_t ADC0_channelsConfig[1] = {
   {
     .channelNumber = 8U,
-    .enableDifferentialConversion = false,
-    .enableInterruptOnConversionCompleted = false,
-  },
-  {
-    .channelNumber = 23U,
     .enableDifferentialConversion = false,
     .enableInterruptOnConversionCompleted = false,
   }
@@ -271,17 +259,17 @@ const tpm_chnl_pwm_signal_param_t TPM0_pwmSignalParams[] = {
   {
     .chnlNumber = kTPM_Chnl_0,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 0U
+    .dutyCyclePercent = 7U
   },
   {
     .chnlNumber = kTPM_Chnl_1,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 0U
+    .dutyCyclePercent = 7U
   },
   {
     .chnlNumber = kTPM_Chnl_2,
     .level = kTPM_LowTrue,
-    .dutyCyclePercent = 0U
+    .dutyCyclePercent = 7U
   }
 };
 

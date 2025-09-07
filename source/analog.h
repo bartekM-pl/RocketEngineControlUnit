@@ -10,7 +10,6 @@
 
 float Analog_getVbat();
 uint8_t Analog_getPin();
-float Analog_getIGN();
 void Analog_handler();
 
 #endif /* ANALOG_H_ */

@@ -50,7 +50,7 @@ __attribute__ ((used,section(".FlashConfig"))) const struct {
     unsigned int word2;
     unsigned int word3;
     unsigned int word4;
-} Flash_Config = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF37FE};
+} Flash_Config = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF33FE};
 //*****************************************************************************
 // Declaration of external SystemInit function
 //*****************************************************************************
@@ -353,6 +353,38 @@ void ResetISR(void) {
         ;
     }
 }
+
+#include "MKL27Z4.h"
+static void vectors_bootloader_mr_setup( void ) __attribute__( ( used, __aligned__( 4U ), section( ".after_vectors" ) ) );
+static void vectors_bootloader_mr_setup( void )
+{
+	/*
+	* RCM_MR Indicates the boot source, the boot source remains set
+	* until the next System Reset or software can write logic one to
+	* clear the corresponding mode bit. While either bit is set the
+	* NMI input is disabled and the vector table is relocated to the
+	* ROM base address at 0x1C00_0000. These bits should be cleared by
+	* writing logic one before executing any code from either Flash or
+	* SRAM.
+	*
+	* A reset is forced to clear out anything that the ROM
+	* bootloader did, so we are sure we have the data sheet reset
+	* values.
+
+	* This method works around the buggy KL43/27/17 bootloaders as
+	* described in: "Problem Analysis and solutions for booting from
+	* ROM BOOTLOADER in KL series".
+	*/
+	if( 0U != ( RCM->MR & RCM_MR_BOOTROM_MASK ) )
+	{
+		RCM->MR = RCM_MR_BOOTROM_MASK; 	/* Clear the bits that indicated a bootloader boot via ROM */
+		RCM->FM = 0U; 					/* Boot from Flash not ROM on next reset */
+
+		SCB->AIRCR  = ((0x5FAUL << SCB_AIRCR_VECTKEY_Pos) | SCB_AIRCR_SYSRESETREQ_Msk);
+	}
+}
+
+
 
 //*****************************************************************************
 // Default core exception handlers. Override the ones here by defining your own

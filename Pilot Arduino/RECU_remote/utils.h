@@ -27,12 +27,13 @@ typedef struct{
   uint8_t log_state   :1;
   uint8_t             :0;
 
-  uint8_t ign1_state : 1;
-  uint8_t ign1_cont  : 1;
-  uint8_t ign2_state : 1;
-  uint8_t ign2_cont  : 1;
-  uint8_t servo_pwr  : 1;
-  uint8_t : 0;
+  uint8_t ign1_state  :1;
+  uint8_t ign1_cont   :1;
+  uint8_t ign2_state  :1;
+  uint8_t ign2_cont   :1;
+  uint8_t servo1_pwr  :1;
+  uint8_t servo23_pwr :1;
+  uint8_t             :0;
 
   int8_t servo1;
   int8_t servo2;

@@ -31,8 +31,6 @@ extern "C" {
 #define ADC0_IRQHANDLER ADC0_IRQHandler
 /* Channel 0 (SE.8) conversion control group. */
 #define ADC0_CH0_CONTROL_GROUP 0
-/* Channel 1 (SE.23) conversion control group. */
-#define ADC0_CH1_CONTROL_GROUP 0
 /* BOARD_InitPeripherals defines for SPI0 */
 /* Definition of peripheral ID */
 #define SPI0_PERIPHERAL SPI0
@@ -52,7 +50,7 @@ extern "C" {
 /***********************************************************************************************************************
  * Global variables
  **********************************************************************************************************************/
-extern adc16_channel_config_t ADC0_channelsConfig[2];
+extern adc16_channel_config_t ADC0_channelsConfig[1];
 extern const adc16_config_t ADC0_config;
 extern const adc16_channel_mux_mode_t ADC0_muxMode;
 extern const adc16_hardware_average_mode_t ADC0_hardwareAverageMode;

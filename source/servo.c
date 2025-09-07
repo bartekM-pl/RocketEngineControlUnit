@@ -9,10 +9,27 @@
 #include <stdlib.h>
 #include "MKL27Z4.h"
 #include "fsl_gpio.h"
+#include "BOARD.h"
 #include "peripherals.h"
 #include "utils.h"
+#include "igniter.h"
 #include "servo.h"
 
+#if !defined SERVO_SUPPORT
+void Servo_init() {}
+void Servo_srv() {}
+void Servo_setCfg(uint8_t servo_no, float open, float close) {}
+void Servo_MOV_open() {}
+void Servo_MOV_close() {}
+void Servo_MOV_set(uint8_t state) {}
+float Servo_getPercentage(uint8_t servo_no) {return 0;}
+#endif
+
+#ifdef SERVO_SUPPORT
+
+void Servo_setPulse(uint8_t chan, float pulse_ms);
+void Servo_En(uint8_t chan);
+void Servo_Dis(uint8_t chan);
 void TPM_UpdatePwmDutycyclePrecise(TPM_Type *base,
                             tpm_chnl_t chnlNumber,
                             tpm_pwm_mode_t currentPwmMode,
@@ -35,54 +52,42 @@ static uint16_t servo2_counter = 1000;
 static uint16_t servo3_counter = 1000;
 
 void Servo_init(){
-	Servo_cfg_d.Servo1_open  = 2.5f;//2.5f;
-	Servo_cfg_d.Servo1_close = 0.5f;//0.5f;
-	Servo_cfg_d.Servo2_open  = 2.5f;
-	Servo_cfg_d.Servo2_close = 0.5f;
-	Servo_cfg_d.Servo3_open  = 2.0f;
-	Servo_cfg_d.Servo3_close = 1.0f;
+	Servo_cfg_d.Servo1_open  = 2.35f;//2.5f;
+	Servo_cfg_d.Servo1_close = 1.47f;//0.5f;
+
+	Servo_cfg_d.Servo2_open  = 2.30f;
+	Servo_cfg_d.Servo2_close = 1.42f;
+
+	Servo_cfg_d.Servo3_open  = 2.4f;
+	Servo_cfg_d.Servo3_close = 0.5f;
 
 	servo1_pulse = Servo_cfg_d.Servo1_close;
 	servo2_pulse = Servo_cfg_d.Servo2_close;
 	servo3_pulse = Servo_cfg_d.Servo3_close;
-
-	//Servo_MOV_close();
 }
 
 void Servo_srv(){
 	if((periodic_timer+10) <= SysTick_getTimeMs()){
 		periodic_timer = SysTick_getTimeMs();
 
-			if(servo1_counter < 300){
-				servo1_counter++;
-			} else if(servo1_counter == 300){
-				servo1_counter++;
-				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+1)%3, kTPM_EdgeAlignedPwm,
-													5.0f*(servo1_pulse+0.15f*servo1_lastDir));
-			} else if(servo1_counter < 400){
-				servo1_counter++;
-			} else if(servo1_counter == 400){
-				servo1_counter++;
-				Servo_Dis(1);
-			}
+		if(servo1_counter < 300){
+			servo1_counter++;
+		} else if(servo1_counter == 300){
+			servo1_counter++;
+			Servo_Dis(1);
+		}
 
 
-			if(servo2_counter < 300){
-				servo2_counter++;
-			} else if(servo2_counter == 300){
-				servo2_counter++;
-				TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (1+2)%3, kTPM_EdgeAlignedPwm,
-													5.0f*(servo2_pulse+0.15f*servo2_lastDir));
-			} else if(servo2_counter < 400){
-				servo2_counter++;
-			} else if(servo2_counter == 400){
-				servo2_counter++;
-				Servo_Dis(2);
-			}
+		if(servo2_counter < 300){
+			servo2_counter++;
+		} else if(servo2_counter == 300){
+			servo2_counter++;
+			Servo_Dis(2);
+		}
 	}
 }
 
-void Servo_setCfg(uint8_t servo_no, float open, float close){		//<<--------- dodać zapis konfiguracji do FLASH/EEPROM
+void Servo_setCfg(uint8_t servo_no, float open, float close){		// TODO dodać zapis konfiguracji do FLASH/EEPROM
 	switch(servo_no){
 		case 1:
 			Servo_cfg_d.Servo1_open  = open;
@@ -156,6 +161,7 @@ void Servo_setPulse(uint8_t chan, float pulse_ms){
 				if(pulse_ms != servo3_pulse){
 					pos_update = 1;
 					servo3_counter = 0;
+					servo3_lastDir = (pulse_ms > servo3_pulse)?(-1.0f):(1.0f);
 					servo3_pulse = pulse_ms;
 					servo3_percentage = 100.0f * (pulse_ms - Servo_cfg_d.Servo3_close)
 									   / (Servo_cfg_d.Servo3_open - Servo_cfg_d.Servo3_close);
@@ -181,6 +187,17 @@ void Servo_MOV_close(){
 	Servo_setPulse(2, Servo_cfg_d.Servo2_close);
 }
 
+void Servo_MOV_set(uint8_t state){
+	if(state){
+		Servo_setPulse(1, Servo_cfg_d.Servo1_open);
+		Servo_setPulse(2, Servo_cfg_d.Servo2_open);
+	}
+	else {
+		Servo_setPulse(1, Servo_cfg_d.Servo1_close);
+		Servo_setPulse(2, Servo_cfg_d.Servo2_close);
+	}
+}
+
 float Servo_getPercentage(uint8_t servo_no){
 	switch(servo_no){
 		case 1:
@@ -194,9 +211,18 @@ float Servo_getPercentage(uint8_t servo_no){
 }
 
 void Servo_En(uint8_t chan){
-
+	if(chan == 1)
+		GPIO_PinWrite(PWR1_EN_GPIO, PWR1_EN_PIN, 1);
+	else
+		GPIO_PinWrite(PWR2_EN_GPIO, PWR2_EN_PIN, 1);
 }
 
 void Servo_Dis(uint8_t chan){
 		TPM_UpdatePwmDutycyclePrecise(TPM0_PERIPHERAL, (chan+1)%3, kTPM_EdgeAlignedPwm, 0);
+
+		if(chan == 1)
+			GPIO_PinWrite(PWR1_EN_GPIO, PWR1_EN_PIN, 0);
+		else
+			GPIO_PinWrite(PWR2_EN_GPIO, PWR2_EN_PIN, 0);
 }
+#endif
