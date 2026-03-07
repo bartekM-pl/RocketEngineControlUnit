@@ -1,5 +1,8 @@
-// include the library
+ // include the library
 #include "utils.h"
+#include "kplora_packets_def.h"
+#include "crc.h"
+#include "encode.h"
 #include <RadioLib.h>
 
 #define TC_CS_SEED 0x12
@@ -22,6 +25,15 @@
 #define RADIO_DI1_PIN               3
 SX1276 radio = new Module(RADIO_CS_PIN, RADIO_DI0_PIN, RADIO_RST_PIN, RADIO_DI1_PIN);
 
+void Encryption_init(uint64_t key);
+void Encryption_encode(uint8_t *v, int size);
+void Encryption_decode(uint8_t *v, int size);
+void     kplora_setOwnId(uint32_t id);
+uint8_t   kplora_packet_parser(uint8_t * buf, uint8_t len, float RSSI);
+static kppacket_t TC_generateFrame(bool encryption, uint8_t arm, uint8_t trigger, uint8_t abort);
+
+static uint32_t target_id = 0x66ee4c94;
+
 uint32_t LED_LoopBlinker = 0;
 
 uint32_t LED_LinkBlinker = 0;
@@ -36,7 +48,7 @@ uint8_t SW_MOV = 0;
 uint8_t SW_ABORT = 0;
 
 RF_stateMachine_t RF_stateMachine_d = RF_IDLE;
-TM_hearbeat_t TM_hearbeat_d;
+kppacket_t kppacket_rx, kppacket_tx;
 
 void LED_srv(){
   if (millis() - LED_LoopBlinker >= 300) {
@@ -104,7 +116,7 @@ void LORA_init(){
   // initialize SX1278 with default settings
   Serial.print(F("[SX1278] Initializing ... "));
   int state = radio.begin();
-  if (state == ERR_NONE) {
+  if (state == RADIOLIB_ERR_NONE) {
     Serial.println(F("success!"));
   } else {
     Serial.print(F("failed, code "));
@@ -112,68 +124,128 @@ void LORA_init(){
     while (true);
   }
 
-  radio.setFrequency(868.03);
-  radio.setBandwidth(125);        // 7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250, 500
-  radio.setSpreadingFactor(8);   // 6 - 12
+  radio.setFrequency(868.02);
+  radio.setBandwidth(250);        // 7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250, 500
+  radio.setSpreadingFactor(7);   // 6 - 12
   radio.setCodingRate(5);
   radio.setSyncWord(0x14);        // set LoRa sync word to 0x14
-  radio.setOutputPower(5);       // set output power to 10 dBm (accepted range is -3 - 17 dBm)
-  radio.setPreambleLength(5);    // set LoRa preamble length to 15 symbols (accepted range is 6 - 65535)
-  radio.setGain(0);               // set amplifier gain to 1 (accepted range is 1 - 6, where 1 is maximum gain), 0=AGC
+  radio.setOutputPower(20);       // set output power to 10 dBm (accepted range is -3 - 17 dBm)
+  radio.setPreambleLength(10);    // set LoRa preamble length to 15 symbols (accepted range is 6 - 65535)
   radio.setCRC(true);
 }
 
-int8_t TC_frameCRC(uint8_t * buf, uint8_t len){
-  uint8_t res = TC_CS_SEED;
-  for(uint8_t i=0; i<len; i++){
-    res ^= *(buf++);
+kppacket_t TC_generateFrame(bool encryption, uint8_t arm, uint8_t trigger, uint8_t abort){
+  static uint16_t packet_cnt = 0;
+
+  kppacket_t packet;
+  kppacket_header_t  * pHeader  = &(packet.header);
+  kppacket_recu_tc_t * pPayload = (kppacket_recu_tc_t*)(packet.payload);
+
+  memset(&packet, 0, sizeof(kppacket_t));
+  packet.packet_len = sizeof(kppacket_header_t) + sizeof(kppacket_recu_tc_t);
+
+  pHeader->packet_id.msg_type    = PACKET_RECU_TC;
+  pHeader->packet_id.msg_ver     = 0;
+  pHeader->packet_id.retransmit  = 0;
+  pHeader->packet_id.encoded     = 0;
+  pHeader->packet_id.redu        = 0;
+
+  pHeader->dest_id = target_id & 0xFFFF;
+  pHeader->sender_id = 0;
+  pHeader->packet_no = packet_cnt++;
+  pHeader->timestamp_ms = millis();
+  pHeader->redu = 0;
+
+  pPayload->seed = random(0, 255);
+
+  pPayload->state_arm     = arm    ?1:0;
+  pPayload->state_trigger = trigger?1:0;
+  pPayload->state_abort   = abort  ?1:0;
+
+  pPayload->force_ign1    = 0;
+  pPayload->force_ign2    = 0;
+  pPayload->force_servo1  = 0;
+  pPayload->force_servo2  = 0;
+  pPayload->force_servo3  = 0;
+
+  pPayload->CRC16 = crc16((uint8_t*)pHeader, packet.packet_len-2);
+
+  if(encryption == true){
+    packet.header.packet_id.encoded = 1;
+
+    Encryption_encode((uint8_t*)packet.payload, sizeof(kppacket_recu_tc_t));
   }
 
-  return res;
+  return packet;
 }
 
-tc_CMDMINI_t TC_generateFrame(uint8_t arm, uint8_t ign, uint8_t mov, uint8_t abrt){
-  tc_CMDMINI_t tc_CMDMINI_d = {.buf = {0,0,0}};
-  tc_CMDMINI_d.ID = 0xAA;
+void LORA_TM_decode(){
+  int packet_len = radio.getPacketLength();
+    if(packet_len != (sizeof(kppacket_header_t) + sizeof(kppacket_recu_tm_t))){
+      Serial.println("Wrong packet length!");
+      return;
+    }
+
+    kppacket_t packet;
+    kppacket_header_t  * pHeader  = &(packet.header);
+    kppacket_recu_tm_t * pPayload = (kppacket_recu_tm_t*)(packet.payload);
   
-  tc_CMDMINI_d.arm_state   = (arm == 1);
-  tc_CMDMINI_d.ign_state   = (ign == 1);
-  tc_CMDMINI_d.mov_state   = (mov == 1);
-  tc_CMDMINI_d.abort_state = (abrt == 1);
-  tc_CMDMINI_d.CRC = TC_frameCRC(tc_CMDMINI_d.buf, 2);
+    int16_t rxState = radio.readData((uint8_t*)pHeader, 0);
+    if(rxState != RADIOLIB_ERR_NONE)
+      return;
 
-  Serial.print("Arm:");
-  Serial.print(arm);
-  Serial.print(" Ign:");
-  Serial.print(ign);
-  Serial.print(" MOV:");
-  Serial.print(mov);
-  Serial.print(" ABORT:");
-  Serial.println(abrt);
+      // Reject packet from other targets
+    if(pHeader->sender_id != (target_id & 0xFFFF)){
+      Serial.println("Sender ID error!");
+      return;
+    }
 
-  return tc_CMDMINI_d;
+    if(pHeader->packet_id.encoded){
+      Encryption_decode((uint8_t*)pPayload, sizeof(kppacket_recu_tm_t));
+      pHeader->packet_id.encoded = 0;
+    }
+
+    int16_t size = sizeof(kppacket_header_t) + sizeof(kppacket_recu_tm_t);
+    uint16_t calc_crc16 = crc16((uint8_t*)pHeader, size-2);
+
+    // Reject packets with invalid CRC
+    if(pPayload->CRC16 != calc_crc16){
+      Serial.println("CRC error!");
+      return;
+    }
+    
+    LED_LinkState = 1;
+    if(pPayload->ign1_cont){
+      LED_GreenState = 1;
+      LED_RedState = 0;
+    } else {
+      LED_GreenState = 0;
+      LED_RedState = 1;
+    }
 }
 
 void LORA_srv(){
   static long LORA_loopTimer = millis();
-   if ((millis() - LORA_loopTimer >= 300) || SW_CHANGE) {
+   if ((millis() - LORA_loopTimer >= 10 00) || SW_CHANGE) {
     LORA_loopTimer = millis();
     SW_CHANGE = 0;
     RF_stateMachine_d = RF_TX_START;
    }
-   
-   tc_CMDMINI_t tc_CMDMINI_d;
+
+   kppacket_t kppacket_recu_tc;
    static long time_buffer = 0;
    
    switch(RF_stateMachine_d){
     case RF_IDLE:
+      RF_stateMachine_d = RF_START_RX;
       break;
       
     case RF_TX_START:
       //Serial.print(F("RF_TX_START  "));
       //Serial.println(millis());
-      tc_CMDMINI_d = TC_generateFrame(SW_ARM, SW_IGN, SW_MOV, SW_ABORT);
-      radio.startTransmit((uint8_t*)(&tc_CMDMINI_d), sizeof(tc_CMDMINI_t), 0);
+      kppacket_recu_tc = TC_generateFrame(false, SW_ARM, SW_IGN, SW_ABORT);
+      radio.standby();
+      radio.startTransmit((uint8_t*)(&kppacket_recu_tc.header), kppacket_recu_tc.packet_len, 0);
       time_buffer = millis();
       RF_stateMachine_d = RF_TX_IN_PROGRESS;
       break;
@@ -181,17 +253,20 @@ void LORA_srv(){
     case RF_TX_IN_PROGRESS:
       //Serial.println(F("RF_TX_IN_PROGRESS"));
       if(digitalRead(RADIO_DI0_PIN)){ //lub DIO1 - sprawdzić
+        radio.finishTransmit();
         RF_stateMachine_d = RF_START_RX;
       }
       if((time_buffer+500) <= millis()){  //timeout
         Serial.println(F("TX timeout"));
+        radio.finishTransmit();
         RF_stateMachine_d = RF_START_RX;
       }
       break;
       
     case RF_START_RX:
       //Serial.println(F("RF_START_RX"));
-      radio.startReceive(sizeof(TM_hearbeat_t), SX127X_RXSINGLE); //lub SX127X_RXCONTINUOUS
+      radio.standby();
+      radio.startReceive(); //lub SX127X_RXCONTINUOUS
       time_buffer = millis();
       RF_stateMachine_d = RF_RX_IN_PROGRESS;
       break;
@@ -199,6 +274,7 @@ void LORA_srv(){
     case RF_RX_IN_PROGRESS:
       //Serial.println(F("RF_RX_IN_PROGRESS"));
       if(digitalRead(RADIO_DI0_PIN)){ //lub DIO1 - sprawdzić
+        radio.standby();
         RF_stateMachine_d = RF_RX_DONE;
       }
       if((time_buffer+1000) <= millis()){  //timeout
@@ -212,69 +288,12 @@ void LORA_srv(){
       break;
       
     case RF_RX_DONE:
+    {
       //Serial.println(F("RF_RX_DONE"));
       //dekodowanie odebranych danych
-      if(radio.readData((uint8_t*)(&TM_hearbeat_d), sizeof(TM_hearbeat_t)) == ERR_NONE){
-        LED_LinkState = 1;
-        if(TM_hearbeat_d.ign2_cont){
-          LED_GreenState = 1;
-          LED_RedState = 0;
-        } else {
-          LED_GreenState = 0;
-          LED_RedState = 1;
-        }
-        /*
-        //wypisz odebrane dane
-        // print RSSI (Received Signal Strength Indicator)
-        Serial.print(F("[SX1278] RSSI:\t\t"));
-        Serial.print(radio.getRSSI());
-        Serial.println(F(" dBm"));
-
-        // print SNR (Signal-to-Noise Ratio)
-        Serial.print(F("[SX1278] SNR:\t\t"));
-        Serial.print(radio.getSNR());
-        Serial.println(F(" dB"));
-
-        // print frequency error
-        Serial.print(F("[SX1278] Frequency error:\t"));
-        Serial.print(radio.getFrequencyError());
-        Serial.println(F(" Hz"));
-        
-        Serial.print(F("[RECU] ARM: "));
-        Serial.print(TM_hearbeat_d.arm_state);
-        Serial.print(F("\t"));
-        Serial.print(F("IGN: "));
-        Serial.print(TM_hearbeat_d.ign_state);
-        Serial.print(F("\t"));
-        Serial.print(F("MOV: "));
-        Serial.print(TM_hearbeat_d.mov_state);
-        Serial.print(F("\t"));
-        Serial.print(F("ABORT: "));
-        Serial.println(TM_hearbeat_d.abort_state);
-        
-        Serial.print(F("[RECU] Vbat:\t"));
-        Serial.print(TM_hearbeat_d.Vbat_10/10.0f);
-        Serial.println(F(" V"));
-        
-        Serial.print(F("[RECU] IGN1 state:\t"));
-        Serial.print(TM_hearbeat_d.ign1_state);
-        Serial.print(F(". Cont: "));
-        Serial.println(TM_hearbeat_d.ign1_cont);
-        
-        Serial.print(F("[RECU] IGN2 state:\t"));
-        Serial.print(TM_hearbeat_d.ign2_state);
-        Serial.print(F(". Cont: "));
-        Serial.println(TM_hearbeat_d.ign2_cont);
-        
-        Serial.print(F("[RECU] Servos:\t"));
-        Serial.print(TM_hearbeat_d.servo1);
-        Serial.print(F(", "));
-        Serial.print(TM_hearbeat_d.servo2);
-        Serial.print(F(", "));
-        Serial.println(TM_hearbeat_d.servo3);
-        */
-      }
+      LORA_TM_decode();
       RF_stateMachine_d = RF_IDLE;
+    }
       break;
     default:
       Serial.println(F("default"));
@@ -314,23 +333,8 @@ void loop() {
   if(SW_ABORT){
     //LED_ALL_FLASHING = 1;
   }
-
-//  if(!SW_ARM)
-//    LED_RedState = 1;
-//  else
-//    LED_GreenState = 1;
-
-
+  
   Switch_srv();
   LORA_srv();
   LED_srv();
-  
-  
-//  if(digitalRead(SWITCH_X) == HIGH)
-//    digitalWrite(LED_YELLOW, 0);
-//  else
-//    digitalWrite(LED_YELLOW, 1);
-
-  
-  //delay(50);
 }

@@ -80,7 +80,7 @@ void LORA_Init(){
 
 	printf("SX1262 init...   ");
 	sx126x_clear_irq_status(0, SX126X_IRQ_ALL);
-	LORA_setupLoRaTX(868020000UL, 0, SX126X_LORA_SF5, SX126X_LORA_BW_250, SX126X_LORA_CR_4_5,
+	LORA_setupLoRaTX(868020000UL, 0, SX126X_LORA_SF7, SX126X_LORA_BW_250, SX126X_LORA_CR_4_5,
 			0x02, 0x02);
 	printf("SX1262 ready\n");
 
@@ -177,7 +177,7 @@ uint8_t LORA_receive(uint32_t timestamp_ms){
 			break;
 
 		case RF_TX_START:
-			kppacket_t packet = kplora_pack_PACKET_RECU_TM(timestamp_ms, LORA_getRand(), true);
+			kppacket_t packet = kplora_pack_PACKET_RECU_TM(timestamp_ms, LORA_getRand(), false);
 			LORA_sendPacketLoRa((uint8_t*)&(packet.header), packet.packet_len, 1000, LORA_TX_POWER);
 			RF_stateMachine_d = RF_IDLE;
 			break;

@@ -35,8 +35,8 @@ void setup() {
   Serial.println("Lora init start");
 
   //LORA_setTargetID(0xB15ECDE0); // Spare board
-  LORA_setTargetID(0xf0d74c22);
-  //LORA_setTargetID(0x66ee4c94);
+  //LORA_setTargetID(0xf0d74c22);
+  LORA_setTargetID(0x66ee4c94);
 
 
   esp_reset_reason_t reason = esp_reset_reason();
@@ -77,7 +77,7 @@ void loop() {
   if(SW_getFUN_long()){
     if(LORA_getTargetID() == 0x66ee4c94){
       SEQ_reset();
-      LORA_setTargetID(0xf0d74c22);
+      LORA_setTargetID(0x1862B8DB);
     }
 
     else{
