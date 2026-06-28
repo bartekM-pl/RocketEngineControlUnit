@@ -145,6 +145,7 @@ uint8_t LORA_receive(uint32_t timestamp_ms){
 	uint16_t irq_status = 0;
 	uint8_t buffer[128];
 	sx126x_rx_buffer_status_t sx126x_rx_buffer_status_d;
+	kppacket_t packet;
 
 	switch(RF_stateMachine_d){
 		case RF_IDLE:
@@ -178,7 +179,7 @@ uint8_t LORA_receive(uint32_t timestamp_ms){
 			break;
 
 		case RF_TX_START:
-			kppacket_t packet = kplora_pack_PACKET_RECU_TM(timestamp_ms, LORA_getRand(), true);
+			packet = kplora_pack_PACKET_RECU_TM(timestamp_ms, LORA_getRand(), true);
 			LORA_sendPacketLoRa((uint8_t*)&(packet.header), packet.packet_len, 1000, LORA_TX_POWER);
 			RF_stateMachine_d = RF_IDLE;
 			break;

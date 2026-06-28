@@ -34,8 +34,10 @@ void setup() {
 
   Serial.println("Lora init start");
 
-  //LORA_setTargetID(0xB15ECDE0); // Spare board
-  LORA_setTargetID(0x1862b8db);
+  // Target ID set
+  // TODO make target ID selection like a PRO - array of structers containing ID+Name+Freq
+  LORA_setTargetID(0xB15ECDE0); // Spare board
+  //LORA_setTargetID(0x1862b8db);
   //LORA_setTargetID(0x66ee4c94);
 
 
@@ -73,6 +75,7 @@ void loop() {
   OLED_setSeqState(SEQ_getStateString());
   OLED_srv();
   
+  // Target ID selection
   // SW_getFUN_short();
   // if(SW_getFUN_long()){
   //   if(LORA_getTargetID() == 0x66ee4c94){
